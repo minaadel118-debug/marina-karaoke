@@ -16,7 +16,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- build 20261130-144146 -->
+<!-- build 20261130-144822 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <style>
@@ -91,6 +91,7 @@ svg{width:1.4em;height:1.4em;fill:currentColor;display:block}
 .lib-sum{margin:.2rem 0 0;color:var(--muted);font-size:var(--fs-sm)}
 .note{margin:0;padding:.7rem .9rem;border-radius:var(--r);background:var(--surface);border:1px solid var(--hot);font-size:var(--fs-sm)}
 .sync{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:var(--muted);font-size:var(--fs-sm)}
+.rec{display:flex;flex-direction:column;gap:8px}
 .foot{margin:0;color:var(--muted);font-size:var(--fs-xs);max-width:60ch}
 
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -326,7 +327,12 @@ a.btn{text-decoration:none}
     <input id="bk-in" class="vh" type="file" accept=".json,application/json">
     <button class="btn" id="bk-force-b" type="button">استرجع من ملف (يكتب فوق الحالي)</button>
     <input id="bk-force" class="vh" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true">
+    <button class="btn" id="rec-go" type="button" hidden>دوّر على كلمات ضايعة في نسخ Drive القديمة</button>
   </div>
+  <section class="rec" id="rec" hidden>
+    <p class="lib-sum" id="rec-t"></p>
+    <ul class="list" id="rec-list"></ul>
+  </section>
 </main>
 
 <section id="v-edit" class="page" hidden>
@@ -1580,6 +1586,89 @@ function driveBoot(){
   if (drTokenOk()) driveSync();                              /* opened again within the hour: sync with no tap */
 }
 
+/* ---------- recovery: Drive keeps earlier versions of library.json; look through them for lyrics that were lost ---------- */
+var REC = { busy:false, found:[] };
+function lyrScore(lines){
+  var n = 0, t = 0;
+  (lines || []).forEach(function(l){ if (l.k === 'l') { n++; if (typeof l.t === 'number') t++; } });
+  return {n:n, t:t, s:n + t};
+}
+function recRevs(fileId, token, acc){
+  return drJson(DAPI + '/' + fileId + '/revisions?pageSize=200&fields=nextPageToken,revisions(id,modifiedTime)' + (token ? '&pageToken=' + encodeURIComponent(token) : ''))
+    .then(function(d){
+      acc = acc.concat(d.revisions || []);
+      return d.nextPageToken ? recRevs(fileId, d.nextPageToken, acc) : acc;
+    });
+}
+function recSay(t){ $('rec').hidden = false; $('rec-t').textContent = t; }
+function recRender(nRevs){
+  var ul = $('rec-list'); ul.textContent = '';
+  if (!REC.found.length) { recSay('دوّرت في ' + nRevs + ' نسخة قديمة على Drive، ومالقيتش أغنية كلماتها أو توقيتها أكتر من اللي عندك دلوقتي.'); return; }
+  recSay('لقيت في نسخ Drive القديمة كلمات أو توقيت أكتر من اللي عندك دلوقتي. دوس «رجّعها» جنب الأغنية:');
+  REC.found.forEach(function(f){
+    var cur = byId(f.id); if (!cur) return;
+    var now = lyrScore(cur.lines), when = '';
+    try { when = new Date(f.at).toLocaleString('ar-EG', {day:'numeric', month:'short', hour:'numeric', minute:'2-digit'}); } catch (e) {}
+    ul.appendChild(h('li', {class:'row'},
+      h('div', {class:'row-main'}, h('span', {class:'meta'},
+        h('span', {class:'t', text:cur.title || ''}),
+        h('span', {class:'sub', text:'عندك دلوقتي: ' + now.n + ' سطر، ' + now.t + ' متزامن'}),
+        h('span', {class:'sub', text:'في نسخة ' + when + ': ' + f.sc.n + ' سطر، ' + f.sc.t + ' متزامن'}))),
+      h('div', {class:'row-act arc'}, h('button', {class:'btn primary', type:'button', text:'رجّعها', onclick:function(){ recApply(f.id); }}))));
+  });
+}
+function recApply(id){
+  var f = null, cur = byId(id);
+  REC.found.forEach(function(x){ if (x.id === id) f = x; });
+  if (!f || !cur) return;
+  var copy = JSON.parse(JSON.stringify(cur)); copy.lines = f.lines;
+  saveSong(copy);                                            /* a real edit: it will win on the other devices too */
+  REC.found = REC.found.filter(function(x){ return x.id !== id; });
+  toast('«' + (cur.title || '') + '» رجعت بكلماتها وتوقيتها', 4500);
+  recRender(0);
+  if (!REC.found.length) recSay('اللي لقيته رجع كله.');
+}
+function recScan(){
+  if (REC.busy) return;
+  REC.busy = true; REC.found = []; $('rec-list').textContent = ''; recSay('بدوّر في نسخ Drive القديمة…');
+  var fileId = null, total = 0;
+  drFolder().then(drLibGet).then(function(lib){
+    if (!lib.id) throw new Error('nolib');
+    fileId = lib.id;
+    return recRevs(fileId, null, []);
+  }).then(function(revs){
+    revs.sort(function(a, b){ return String(b.modifiedTime || '').localeCompare(String(a.modifiedTime || '')); });   /* newest first */
+    total = revs.length;
+    var best = {}, i = 0;
+    return new Promise(function(res, rej){
+      (function next(){
+        if (i >= revs.length) { res(best); return; }
+        var rv = revs[i++];
+        recSay('بدوّر في نسخ Drive القديمة… ' + i + ' من ' + revs.length);
+        drFetch(DAPI + '/' + fileId + '/revisions/' + rv.id + '?alt=media').then(function(r){ return r.json(); }).then(function(d){
+          (d.songs || []).forEach(function(x){
+            var c = drClean(x); if (!c) return;
+            var cur = byId(c.id); if (!cur) return;
+            var sc = lyrScore(c.lines);
+            if (sc.s > lyrScore(cur.lines).s && (!best[c.id] || sc.s > best[c.id].sc.s)) best[c.id] = {id:c.id, lines:c.lines, sc:sc, at:rv.modifiedTime};
+          });
+        }).catch(function(e){ if (e && e.auth) throw e; }).then(next, rej);
+      })();
+    });
+  }).then(function(best){
+    REC.found = Object.keys(best).map(function(k){ return best[k]; });
+    recRender(total);
+  }, function(e){
+    recSay(e && e.message === 'nolib' ? 'مفيش ملف بيانات على Drive لسه، فمفيش نسخ قديمة أدوّر فيها.'
+      : e && e.auth ? 'محتاج تدخل على Google تاني. دوس الزرار مرة كمان.'
+      : 'مش قادر أقرا النسخ القديمة من Drive' + (e && e.status ? ' (خطأ ' + e.status + ')' : '') + '.');
+  }).then(function(){ REC.busy = false; });
+}
+$('rec-go').addEventListener('click', function(){
+  if (drTokenOk()) { recScan(); return; }
+  drAuth().then(recScan, function(){ recSay('الدخول على Google ماكملش. دوس الزرار تاني.'); });
+});
+
 /* ---------- gigs: a separate playlist per gig, each with its own order ---------- */
 var KEY_G = 'saltana.gigs.v1', KEY_GC = 'saltana.gig';
 var G = { list:[], cur:null, pick:false, delArmed:0 };
@@ -1836,6 +1925,7 @@ function renderLib(){
     : S.drive ? 'كل حاجة محفوظة على الجهاز ده وبتشتغل من غير نت. المزامنة بتنسخها لفولدر البرنامج على Google Drive بتاعك وتجيب أي جديد من باقي الأجهزة.'
     : 'الأغاني محفوظة على الجهاز ده بس.';
   $('lib-backup').hidden = S.off !== 'file';
+  $('rec-go').hidden = !(S.drive && drConfigured());
   drvLine();
   syncLine();
 }
