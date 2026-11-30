@@ -16,7 +16,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- build 20261130-142422 -->
+<!-- build 20261130-144146 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <style>
@@ -324,6 +324,8 @@ a.btn{text-decoration:none}
     <button class="btn" id="bk-out" type="button">خد نسخة احتياطية</button>
     <label class="btn" for="bk-in">رجّع نسخة احتياطية</label>
     <input id="bk-in" class="vh" type="file" accept=".json,application/json">
+    <button class="btn" id="bk-force-b" type="button">استرجع من ملف (يكتب فوق الحالي)</button>
+    <input id="bk-force" class="vh" type="file" accept=".json,application/json" tabindex="-1" aria-hidden="true">
   </div>
 </main>
 
@@ -979,7 +981,7 @@ $('st-tr-up').addEventListener('click', function(){ setTr(1); });
 $('st-tr-down').addEventListener('click', function(){ setTr(-1); });
 
 /* ---------- song store: account (db capability) when available, this device otherwise ---------- */
-var S = { songs:[], db:null, ready:false, cloud:false, slow:false, chains:{} };
+var S = { songs:[], db:null, ready:false, cloud:false, slow:false, chains:{}, shadow:{} };
 function cacheLoad(){
   try { var v = JSON.parse(lsGet(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
 }
@@ -991,6 +993,15 @@ function sorted(){
   });
 }
 function newId(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+/* Each editable field carries the time it was last really edited (song.ts). Two devices merge field by field, so a
+   key change made on the phone can never replace lyrics written on the laptop, and background saves (track length,
+   upload bookkeeping) never count as edits. */
+var FLD = ['title', 'artist', 'lines', 'order', 'offset', 'tr', 'start', 'arch', 'file'];
+function fldJson(v){ return JSON.stringify((v === undefined || v === null || v === false || v === 0 || v === '' || (Array.isArray(v) && !v.length)) ? null : v); }
+function shadowOf(song){ var o = {}; FLD.forEach(function(f){ o[f] = fldJson(song[f]); }); return o; }
+function shadowAll(){ S.shadow = {}; S.songs.forEach(function(x){ S.shadow[x.id] = shadowOf(x); }); }
+function tsOf(x, f){ return (x.ts && x.ts[f]) || x.updatedAt || 0; }
+function stampAll(song, t){ song.ts = {}; FLD.forEach(function(f){ song.ts[f] = t; }); song.updatedAt = t; }
 function body(song){
   var o = { title:song.title || '', artist:song.artist || '', lines:song.lines || [], order:song.order || 0,
             offset:song.offset || 0, updatedAt:song.updatedAt || Date.now() };
@@ -999,6 +1010,8 @@ function body(song){
   if (song.tr) o.tr = song.tr;
   if (song.arch) o.arch = true;
   if (song.start) o.start = song.start;
+  if (song.ts) o.ts = song.ts;
+  if (song.dAt) o.dAt = song.dAt;
   if (song.dfile) { o.dfile = song.dfile; o.mime = song.mime || 'audio/mpeg'; if (song.dsize) o.dsize = song.dsize; }
   if (song.asset) { o.asset = song.asset; o.mime = song.mime || 'audio/mpeg'; if (song.parts && song.parts.length > 1) o.parts = song.parts; }
   if (song.example) o.example = true;
@@ -1010,7 +1023,12 @@ function chain(id, fn){
   return p;
 }
 function saveSong(song, quiet){
-  song.updatedAt = Date.now();
+  var now = Date.now(), before = S.shadow[song.id], after = shadowOf(song), ts = {}, changed = false;
+  FLD.forEach(function(f){ ts[f] = tsOf(song, f); });
+  FLD.forEach(function(f){ if (!before || before[f] !== after[f]) { ts[f] = now; changed = true; } });
+  song.ts = ts;
+  if (changed || !song.updatedAt) song.updatedAt = now;      /* nothing the user edits changed: the edit time stays put */
+  S.shadow[song.id] = after;
   var i = S.songs.findIndex(function(s){ return s.id === song.id; });
   if (i < 0) S.songs.push(song); else S.songs[i] = song;
   if (!S.db) { song.local = true; cacheSave(); renderLib(); if (S.drive) driveKick(5000); return Promise.resolve(); }
@@ -1035,7 +1053,7 @@ function deleteSong(id){
   });
 }
 function initStore(){
-  S.songs = cacheLoad();
+  S.songs = cacheLoad(); shadowAll();
   G.list = gigsLoad(); G.cur = lsGet(KEY_GC) || null;
   renderLib();
   if (CFG) { S.drive = true; S.off = 'file'; S.ready = true; renderLib(); return; }     /* own site: local first, synced through Drive */
@@ -1066,7 +1084,7 @@ function initStore(){
       });
       var ids = new Set(remote.map(function(s){ return s.id; }));
       var pending = S.songs.filter(function(s){ return s.local && !ids.has(s.id); });
-      S.songs = remote.concat(pending);
+      S.songs = remote.concat(pending); shadowAll();
       S.cloud = true; S.ready = true;
       if (!snap.metadata || !snap.metadata.fromCache) {
         clearTimeout(timer); S.slow = false;
@@ -1171,7 +1189,7 @@ function localReplaced(id){         /* a new file was picked here: drop the old 
   var cur = byId(id); if (!cur) return;
   audMark(id, null);
   if (S.drive) {                     /* the Drive copy is the old file: unlink it so the new one goes up */
-    if (cur.dfile) { var was = cur.dfile, c2 = JSON.parse(JSON.stringify(cur)); delete c2.dfile; delete c2.dsize; saveSong(c2, true); drTrash(was); }
+    if (cur.dfile) { var was = cur.dfile, c2 = JSON.parse(JSON.stringify(cur)); delete c2.dfile; delete c2.dsize; c2.dAt = Date.now(); saveSong(c2, true); drTrash(was); }
     driveKick(2000);
     return;
   }
@@ -1359,6 +1377,8 @@ function drClean(x){                /* whatever comes back from Drive is data, n
   var tr = Math.round(Number(x.tr)); if (tr && tr >= -6 && tr <= 6) o.tr = tr;
   if (x.arch) o.arch = true;
   if (Number(x.start) > 0) o.start = Number(x.start);
+  if (x.ts && typeof x.ts === 'object') { o.ts = {}; FLD.forEach(function(f){ if (Number(x.ts[f]) > 0) o.ts[f] = Number(x.ts[f]); }); }
+  if (Number(x.dAt) > 0) o.dAt = Number(x.dAt);
   if (typeof x.dfile === 'string' && /^[A-Za-z0-9_-]{10,120}$/.test(x.dfile)) {
     o.dfile = x.dfile; o.mime = /^audio\/[\w.+-]+$/.test(x.mime || '') ? x.mime : 'audio/mpeg';
     if (Number(x.dsize) > 0) o.dsize = Number(x.dsize);
@@ -1377,7 +1397,9 @@ function drSnap(){
     dead:deadMap() };
 }
 function drSig(d){
-  var a = (d.songs || []).map(function(x){ return x.id + ':' + (x.updatedAt || 0) + ':' + (x.dfile || ''); }).sort();
+  var a = (d.songs || []).map(function(x){             /* every field's edit time, so a merged record is seen as different from either side */
+    return x.id + ':' + FLD.map(function(f){ return tsOf(x, f); }).join(',') + ':' + (x.dfile || '') + ':' + (x.dAt || 0);
+  }).sort();
   var b = (d.gigs || []).map(function(g){ return g.id + ':' + (g.updatedAt || 0); }).sort();
   var c = Object.keys(d.dead || {}).sort().map(function(k){ return k + ':' + d.dead[k]; });
   return a.join('|') + '#' + b.join('|') + '#' + c.join('|');
@@ -1388,13 +1410,26 @@ function drMerge(remote){
     var rd = (remote.dead && typeof remote.dead === 'object') ? remote.dead : {};
     for (k in rd) if (typeof rd[k] === 'number' && !(dead[k] >= rd[k])) dead[k] = rd[k];
     (remote.songs || []).forEach(function(x){
-      var s = drClean(x); if (!s) return;
-      var cur = byId(s.id);
-      if (!cur) { S.songs.push(s); return; }
-      if (s.updatedAt > (cur.updatedAt || 0)) {
-        if (!s.dfile && cur.dfile) { s.dfile = cur.dfile; s.mime = cur.mime; s.dsize = cur.dsize; }
-        S.songs[S.songs.indexOf(cur)] = s;
-      } else if (!cur.dfile && s.dfile) { cur.dfile = s.dfile; cur.mime = s.mime; cur.dsize = s.dsize; }
+      var r = drClean(x); if (!r) return;
+      var l = byId(r.id);
+      if (!l) { S.songs.push(r); S.shadow[r.id] = shadowOf(r); return; }
+      var sh = S.shadow[l.id] || (S.shadow[l.id] = shadowOf(l)), lts = {};
+      FLD.forEach(function(f){ lts[f] = tsOf(l, f); });
+      FLD.forEach(function(f){                                 /* per field: whichever side edited it last */
+        var rt = tsOf(r, f);
+        if (rt > lts[f]) {
+          if (r[f] === undefined) delete l[f]; else l[f] = r[f];
+          lts[f] = rt; sh[f] = fldJson(r[f]);
+        }
+      });
+      l.ts = lts;
+      if ((r.updatedAt || 0) > (l.updatedAt || 0)) l.updatedAt = r.updatedAt;
+      if (!l.dur && r.dur) l.dur = r.dur;
+      var rd = r.dAt || 0, ld = l.dAt || 0;                    /* the music file link has its own clock */
+      if (rd > ld || (rd === ld && !l.dfile && r.dfile)) {
+        if (r.dfile) { l.dfile = r.dfile; l.mime = r.mime; l.dsize = r.dsize; } else { delete l.dfile; delete l.dsize; }
+        if (rd) l.dAt = rd;
+      }
     });
     (remote.gigs || []).forEach(function(x){
       var g = drCleanGig(x); if (!g) return;
@@ -1418,7 +1453,7 @@ function drDown(s){
     return audioPut(id, new Blob([b], {type:s.mime || b.type || 'audio/mpeg'})).then(function(){ audMark(id, fid); });
   }, function(e){
     if (e && e.status === 404) {                             /* the file was removed from Drive by hand */
-      var cur = byId(id); if (cur && cur.dfile === fid) { delete cur.dfile; delete cur.dsize; cur.updatedAt = Date.now(); cacheSave(); }
+      var cur = byId(id); if (cur && cur.dfile === fid) { delete cur.dfile; delete cur.dsize; cur.dAt = Date.now(); cacheSave(); }
     }
     throw e;
   });
@@ -1430,7 +1465,7 @@ function drUp(s, folder){
     var name = s.file || ((s.title || 'song') + '.mp3');
     return drUpload({ name:name, parents:[folder], appProperties:{mk:'audio', song:id} }, blob).then(function(f){
       var cur = byId(id); if (!cur || !f || !f.id) return;
-      cur.dfile = f.id; cur.mime = blob.type || 'audio/mpeg'; cur.dsize = blob.size; cur.updatedAt = Date.now();
+      cur.dfile = f.id; cur.mime = blob.type || 'audio/mpeg'; cur.dsize = blob.size; cur.dAt = Date.now();
       audMark(id, f.id); cacheSave();
     });
   });
@@ -1609,7 +1644,7 @@ function fillDurs(){                    /* learn each track's length once, so gi
     var id = ids[i++];
     audioGet(id).then(function(b){ return b ? measure(b) : 0; }).then(function(d){
       var cur = byId(id);
-      if (cur && !cur.dur && d > 1) { var c = JSON.parse(JSON.stringify(cur)); c.dur = Math.round(d); c.updatedAt = cur.updatedAt; S.songs[S.songs.indexOf(cur)] = c; saveSong(c, true); }
+      if (cur && !cur.dur && d > 1) { cur.dur = Math.round(d); cacheSave(); }
     }).catch(function(){}).then(function(){ setTimeout(next, 30); });
   })();
 }
@@ -2271,7 +2306,7 @@ function tickStage(){
   }
   if (!ST.durSaved && A.mode !== 'clock' && d && (!s.dur || Math.abs(s.dur - d) > 1)) {
     ST.durSaved = true;
-    var copy = JSON.parse(JSON.stringify(s)); copy.dur = Math.round(d); saveSong(copy, true);
+    s.dur = Math.round(d); cacheSave(); if (S.db) saveSong(s, true);
   }
   if (ST.synced) drawLines(t, s);
 }
@@ -2439,36 +2474,55 @@ $('bk-out').addEventListener('click', function(){
   setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
   toast('النسخة الاحتياطية نزلت: فيها الأسماء والكلمات والتوقيت والحفلات، من غير ملفات الموسيقى');
 });
-$('bk-in').addEventListener('change', function(){
-  var f = this.files && this.files[0]; this.value = ''; if (!f) return;
-  f.text().then(function(t){
-    var d = JSON.parse(t), list = d && d.songs, add = 0, upd = 0;
+function restoreFile(f, force){        /* force: the file wins for every song it holds, and that choice then wins on every device */
+  return f.text().then(function(t){
+    var d = JSON.parse(t), list = d && d.songs, add = 0, upd = 0, kept = 0, now = Date.now();
     if (!Array.isArray(list)) throw new Error('shape');
     list.forEach(function(x){
-      if (!x || typeof x.id !== 'string' || !/^[A-Za-z0-9_-]{1,60}$/.test(x.id) || typeof x.title !== 'string') return;
-      var song = { id:x.id, title:x.title.slice(0, 200), artist:String(x.artist || '').slice(0, 200), file:String(x.file || '').slice(0, 300),
-        lines:(Array.isArray(x.lines) ? x.lines : []).filter(function(l){ return l && (l.k === 'l' || l.k === 's') && typeof l.x === 'string'; })
-          .map(function(l){ return l.k === 's' ? (Number(l.gap) > 0 ? {k:'s', x:l.x, gap:Number(l.gap)} : {k:'s', x:l.x}) : {k:'l', x:l.x, t:typeof l.t === 'number' ? l.t : null}; }),
-        order:Number(x.order) || 0, offset:Number(x.offset) || 0, updatedAt:Number(x.updatedAt) || Date.now() };
-      if (Number(x.dur) > 0) song.dur = Number(x.dur);
-      if (x.arch) song.arch = true;
-      if (Number(x.start) > 0) song.start = Number(x.start);
-      if (Number(x.tr) >= -6 && Number(x.tr) <= 6 && Number(x.tr)) song.tr = Math.round(Number(x.tr));
-      var cur = byId(x.id);
-      if (!cur) { S.songs.push(song); add++; }
-      else if ((song.updatedAt || 0) > (cur.updatedAt || 0)) { S.songs[S.songs.indexOf(cur)] = song; upd++; }
+      var song = drClean(x); if (!song) return;
+      if (!song.updatedAt) song.updatedAt = now;
+      var cur = byId(song.id);
+      if (cur) {                                             /* the music on this device and on Drive stays linked */
+        if (cur.dfile) { song.dfile = cur.dfile; song.mime = cur.mime; song.dsize = cur.dsize; }
+        if (cur.dAt) song.dAt = cur.dAt;
+        if (!song.dur && cur.dur) song.dur = cur.dur;
+      }
+      if (!cur) { if (force) stampAll(song, now); S.songs.push(song); S.shadow[song.id] = shadowOf(song); add++; }
+      else if (force) {
+        if (FLD.every(function(k){ return fldJson(cur[k]) === fldJson(song[k]); })) { kept++; return; }
+        stampAll(song, now); S.songs[S.songs.indexOf(cur)] = song; S.shadow[song.id] = shadowOf(song); upd++;
+      }
+      else if ((song.updatedAt || 0) > (cur.updatedAt || 0)) { S.songs[S.songs.indexOf(cur)] = song; S.shadow[song.id] = shadowOf(song); upd++; }
+      else kept++;
     });
     (Array.isArray(d.gigs) ? d.gigs : []).forEach(function(x){
-      if (!x || typeof x.id !== 'string' || !/^[A-Za-z0-9_-]{1,60}$/.test(x.id)) return;
-      var gig = { id:x.id, name:String(x.name || '').slice(0, 120), at:Number(x.at) || 0, updatedAt:Number(x.updatedAt) || 0,
-        songs:(Array.isArray(x.songs) ? x.songs : []).filter(function(i){ return typeof i === 'string'; }) };
-      var cg = gigById(x.id);
-      if (!cg) G.list.push(gig); else if (gig.updatedAt > (cg.updatedAt || 0)) G.list[G.list.indexOf(cg)] = gig;
+      var gig = drCleanGig(x); if (!gig) return;
+      var cg = gigById(gig.id);
+      if (!cg) G.list.push(gig);
+      else if (force || gig.updatedAt > (cg.updatedAt || 0)) { if (force) gig.updatedAt = now; G.list[G.list.indexOf(cg)] = gig; }
     });
     gigsSave();
     cacheSave(); renderLib(); if (S.drive) driveKick(1500);
-    toast('اترجّعت النسخة: ' + add + ' جديدة و' + upd + ' اتحدّثت');
+    toast(force ? 'اتسترجع من الملف: ' + upd + ' أغنية اتكتب فوقها و' + add + ' جديدة' + (kept ? '، و' + kept + ' زي ما هي' : '')
+                : 'اترجّعت النسخة: ' + add + ' جديدة و' + upd + ' اتحدّثت' + (kept ? '. ' + kept + ' عندك أحدث فماتغيرتش' : ''), 7000);
   }).catch(function(){ toast('الملف ده مش نسخة احتياطية سليمة'); });
+}
+$('bk-in').addEventListener('change', function(){
+  var f = this.files && this.files[0]; this.value = ''; if (f) restoreFile(f, false);
+});
+var forceArmed = 0;
+$('bk-force-b').addEventListener('click', function(){
+  var b = this;
+  if (!forceArmed) {                                         /* it replaces current work, so it takes two taps */
+    b.textContent = 'ده هيكتب فوق اللي عندك. دوس تاني واختار الملف';
+    forceArmed = setTimeout(function(){ forceArmed = 0; b.textContent = 'استرجع من ملف (يكتب فوق الحالي)'; }, 4000);
+    return;
+  }
+  clearTimeout(forceArmed); forceArmed = 0; b.textContent = 'استرجع من ملف (يكتب فوق الحالي)';
+  $('bk-force').click();
+});
+$('bk-force').addEventListener('change', function(){
+  var f = this.files && this.files[0]; this.value = ''; if (f) restoreFile(f, true);
 });
 
 /* ---------- keys and pedals ---------- */
