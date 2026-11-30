@@ -1,0 +1,2283 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>مارينا محب تغنّي</title>
+<meta name="theme-color" content="#0c171c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+<script src="config.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+</head>
+<body>
+<!-- build 20261130-120519 -->
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
+<style>
+/* Layout: a setlist column you thumb through, plus two full-screen stages
+   (sync, perform) that take over the display and always stay dark. */
+:root{
+  --bg:#0c171c; --surface:#142329; --surface-2:#1b2f37; --line:#2b434d;
+  --fg:#f1e9d8; --muted:#9bb0b5; --accent:#e6b04a; --accent-ink:#1c1503;
+  --hot:#ea7f8b; --ok:#84cdae;
+  --stage-bg:#070e11; --stage-panel:#111e24; --stage-line:#243a43;
+  --stage-fg:#fff5df; --stage-dim:#718a92; --stage-accent:#f0bb52;
+  --stage-accent-ink:#1c1503; --stage-hot:#ef8491;
+  --font-ui:"Readex Pro","Segoe UI",Tahoma,"Geeza Pro","Noto Sans Arabic",sans-serif;
+  --font-display:"Aref Ruqaa","Readex Pro","Geeza Pro","Noto Naskh Arabic",serif;
+  --fs-xs:.78rem; --fs-sm:.9rem; --fs-md:1rem; --fs-lg:1.2rem; --fs-xl:2.6rem;
+  --r:14px;
+  --lsz:max(1.6rem, min(7vw, 7.4vh, 4.6rem));
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --bg:#edf2f1; --surface:#ffffff; --surface-2:#e2eae9; --line:#c6d3d2;
+    --fg:#10242b; --muted:#55696e; --accent:#8f5f08; --accent-ink:#fffaf0;
+    --hot:#b3324a; --ok:#1c7654;
+    color-scheme:light;
+  }
+}
+:root[data-theme="light"]{
+  --bg:#edf2f1; --surface:#ffffff; --surface-2:#e2eae9; --line:#c6d3d2;
+  --fg:#10242b; --muted:#55696e; --accent:#8f5f08; --accent-ink:#fffaf0;
+  --hot:#b3324a; --ok:#1c7654;
+  color-scheme:light;
+}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-ui);font-size:16px;line-height:1.6}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.time{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
+svg{width:1.4em;height:1.4em;fill:currentColor;display:block}
+
+/* ---------- pages (setlist, editor) ---------- */
+.page{
+  max-width:720px;margin-inline:auto;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:20px 48px;
+  display:flex;flex-direction:column;gap:18px;
+}
+.btn{
+  min-height:44px;padding:.55rem 1.05rem;border-radius:999px;border:1px solid var(--line);
+  background:var(--surface-2);color:var(--fg);font-weight:500;font-size:var(--fs-sm);
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.ghost{background:transparent}
+.btn.danger{background:transparent;border-color:var(--hot);color:var(--hot)}
+.btn:disabled{opacity:.4;cursor:default}
+.ib{
+  width:44px;height:44px;flex:none;border-radius:50%;border:1px solid transparent;background:transparent;
+  display:grid;place-items:center;color:inherit;font-weight:600;
+}
+.ib:disabled{opacity:.25;cursor:default}
+
+.lib-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--font-display);font-weight:700;font-size:var(--fs-xl);line-height:1.1;margin:0;color:var(--accent)}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:.1em .3em}
+.brand svg{width:.7em;height:.7em;flex:none}
+.brand span{color:var(--fg);font-weight:400}
+.lib-sum{margin:.2rem 0 0;color:var(--muted);font-size:var(--fs-sm)}
+.note{margin:0;padding:.7rem .9rem;border-radius:var(--r);background:var(--surface);border:1px solid var(--hot);font-size:var(--fs-sm)}
+.sync{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:var(--muted);font-size:var(--fs-sm)}
+.foot{margin:0;color:var(--muted);font-size:var(--fs-xs);max-width:60ch}
+
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.row{display:flex;align-items:stretch;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.row-main{
+  flex:1;min-width:0;display:flex;align-items:center;gap:14px;padding:12px 14px;
+  background:transparent;border:0;text-align:start;
+}
+.num{
+  flex:none;width:2.1rem;font-family:var(--font-display);font-size:1.7rem;line-height:1;
+  color:var(--accent);text-align:center;font-variant-numeric:tabular-nums;
+}
+.meta{min-width:0;display:flex;flex-direction:column;gap:2px}
+.meta .t{font-weight:600;font-size:var(--fs-lg);line-height:1.35;overflow-wrap:anywhere}
+.meta .sub{color:var(--muted);font-size:var(--fs-sm)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{white-space:nowrap;font-size:var(--fs-xs);padding:.05rem .55rem;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.chip.ok{color:var(--ok);border-color:var(--ok)}
+.chip.hot{color:var(--hot);border-color:var(--hot)}
+.chip.ex{color:var(--accent);border-color:var(--accent)}
+.row-act{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;align-items:center;padding-inline:4px;border-inline-start:1px solid var(--line)}
+.row-act .ib{width:42px;height:40px;color:var(--muted)}
+.row-act .ib.ed{grid-column:2;grid-row:1 / span 2;height:44px}
+
+.empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px 20px;text-align:center}
+.empty-t{font-family:var(--font-display);font-size:1.6rem;margin:0;color:var(--fg);text-wrap:balance}
+.empty-d{margin:.5rem auto 0;color:var(--muted);font-size:var(--fs-sm);max-width:46ch}
+
+.ed-head{display:flex;align-items:center;gap:12px}
+.ed-head h2{margin:0;font-size:var(--fs-lg);font-weight:600;text-wrap:balance}
+.form{display:flex;flex-direction:column;gap:16px}
+.fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+.fld > span{font-weight:500;font-size:var(--fs-sm)}
+.fld small{color:var(--muted);font-size:var(--fs-xs)}
+.fld input[type=text],.fld textarea{
+  width:100%;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.7rem .85rem;
+}
+.fld textarea{min-height:16rem;line-height:1.9;resize:vertical}
+.file{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.file-name{color:var(--muted);font-size:var(--fs-sm);min-width:0;overflow-wrap:anywhere}
+.ed-actions{display:flex;flex-wrap:wrap;gap:10px}
+.ed-actions .danger{margin-inline-start:auto}
+
+.lib-btns{display:flex;flex-wrap:wrap;gap:8px}
+a.btn{text-decoration:none}
+
+.drv{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:.6rem .8rem;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);font-size:var(--fs-sm)}
+.drv span{flex:1;min-width:11rem;color:var(--muted)}
+.gigs{display:flex;gap:8px;overflow-x:auto;padding-block:2px;scrollbar-width:none}
+.gigs::-webkit-scrollbar{display:none}
+.gig{flex:none;min-height:40px;padding:.3rem .95rem;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);font-size:var(--fs-sm);white-space:nowrap}
+.gig.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.gig.add{border-style:dashed;color:var(--muted)}
+.gigbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gigbar input{flex:1;min-width:10rem;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem .85rem}
+.tick{flex:none;width:2.1rem;height:2.1rem;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:var(--accent-ink)}
+.tick svg{visibility:hidden}
+.row.in{border-color:var(--accent)}
+.row.in .tick{background:var(--accent);border-color:var(--accent)}
+.row.in .tick svg{visibility:visible}
+
+/* ---------- full-screen stages ---------- */
+.full{
+  position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;gap:10px;
+  background:var(--stage-bg);color:var(--stage-fg);color-scheme:dark;
+  padding-top:calc(env(safe-area-inset-top, 0px) + 8px);
+  padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+}
+.full :focus-visible{outline-color:var(--stage-accent)}
+.full .btn{background:var(--stage-panel);border-color:var(--stage-line);color:var(--stage-fg)}
+.full .btn.sm{min-height:38px;padding:.3rem .8rem;font-size:var(--fs-xs)}
+.st-top{display:flex;align-items:center;gap:4px;flex:none}
+.st-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3;padding-inline:6px}
+.st-title span{font-family:var(--font-display);font-size:1.35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.st-title small{color:var(--stage-dim);font-size:var(--fs-xs)}
+.st-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none;padding:10px;border-radius:var(--r);background:var(--stage-panel);border:1px solid var(--stage-line)}
+.tool{display:flex;align-items:center;gap:8px;font-size:var(--fs-xs);color:var(--stage-dim)}
+.tool output{min-width:3.2em;text-align:center;color:var(--stage-fg);font-variant-numeric:tabular-nums}
+
+.st-mid{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;text-align:center}
+.st-two{margin-block:auto;display:flex;flex-direction:column;align-items:center;gap:clamp(4px,1.8vh,16px);width:100%;padding-block:4px}
+.sec{margin:0;min-height:1.7em;font-size:var(--fs-sm);color:var(--stage-accent);border:1px solid var(--stage-accent);border-radius:999px;padding:0 .8rem}
+.sec.off{visibility:hidden}
+.count{
+  margin:0;height:calc(var(--lsz) * .8);display:flex;align-items:center;justify-content:center;
+  color:var(--stage-accent);font-size:var(--fs-md);font-variant-numeric:tabular-nums;
+}
+.count.big{font-size:calc(var(--lsz) * .8);font-weight:700;line-height:1}
+.count.off{visibility:hidden}
+.ln-a{
+  margin:0;width:100%;font-size:calc(var(--lsz) * var(--ls, 1));font-weight:600;line-height:1.5;
+  color:var(--stage-fg);text-wrap:balance;overflow-wrap:anywhere;
+}
+.ln-a.wait{color:var(--stage-dim)}
+.ln-a.in{animation:rise .22s ease-out}
+@keyframes rise{from{transform:translateY(.3em)}to{transform:none}}
+.ln-b{
+  margin:0;width:100%;min-height:1.5em;font-size:calc(var(--lsz) * var(--ls, 1) * .58);font-weight:400;line-height:1.5;
+  color:var(--stage-dim);text-wrap:balance;overflow-wrap:anywhere;
+}
+.ln-p{
+  margin:0;width:100%;min-height:1.5em;font-size:calc(var(--lsz) * var(--ls, 1) * .5);font-weight:400;line-height:1.5;
+  color:var(--stage-dim);opacity:.6;text-wrap:balance;overflow-wrap:anywhere;
+}
+.ln-b.far{font-size:calc(var(--lsz) * var(--ls, 1) * .5);opacity:.6}
+.st-plain{margin-block:auto;padding-block:12px;display:flex;flex-direction:column;gap:.35em;font-size:calc(1.35rem * var(--ls, 1));line-height:1.7}
+.st-plain p{margin:0;overflow-wrap:anywhere}
+.st-plain .s{color:var(--stage-accent);font-size:.7em;margin-top:.8em}
+
+.st-note{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 12px;padding:8px 12px;border-radius:var(--r);background:var(--stage-panel);border:1px solid var(--stage-line);font-size:var(--fs-sm);text-align:center}
+.st-note .acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.st-note .btn.go{background:var(--stage-accent);border-color:var(--stage-accent);color:var(--stage-accent-ink);font-weight:600}
+
+.st-bottom{flex:none;display:flex;flex-direction:column;gap:8px}
+.seek{display:flex;align-items:center;gap:10px;font-size:var(--fs-xs);color:var(--stage-dim)}
+.seek input{flex:1;min-width:0;height:28px;accent-color:var(--stage-accent)}
+.ctl{display:flex;align-items:center;justify-content:center;gap:clamp(10px,5vw,34px)}
+.cb{
+  min-width:64px;min-height:56px;padding:4px 6px;border:0;background:transparent;color:var(--stage-fg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:12px;
+}
+.cb small{font-size:var(--fs-xs);color:var(--stage-dim)}
+.cb:disabled{opacity:.25;cursor:default}
+.play{
+  width:76px;height:76px;flex:none;border-radius:50%;border:0;display:grid;place-items:center;
+  background:var(--stage-accent);color:var(--stage-accent-ink);
+}
+.play svg{width:2.2em;height:2.2em}
+.play:active,.pad:active{transform:scale(.97)}
+
+/* sync stage */
+.sy-mid{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:clamp(4px,1.6vh,14px)}
+.sy-mid p{margin:0;width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.sy-prev{color:var(--stage-dim);font-size:var(--fs-md);min-height:1.6em;text-decoration:line-through;text-decoration-color:var(--stage-line)}
+.sy-cur{font-size:calc(var(--lsz) * .8);font-weight:600;line-height:1.5}
+.sy-hint{font-size:var(--fs-xs);color:var(--stage-accent)}
+.sy-cur{cursor:pointer}
+.sy-cur.idle{color:var(--stage-dim)}
+.sy-next{cursor:pointer}
+.sy-edit{width:100%;font-size:1.35rem;text-align:center;background:var(--stage-panel);color:var(--stage-fg);border:1px solid var(--stage-accent);border-radius:12px;padding:.55rem .7rem}
+.sy-next{color:var(--stage-dim);font-size:calc(var(--lsz) * .45);min-height:1.5em;line-height:1.5}
+.sy-bottom{flex:none;display:flex;flex-direction:column;gap:10px}
+.sy-ctl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.pad{
+  width:100%;min-height:max(120px,26vh);border:0;border-radius:22px;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+  background:var(--stage-accent);color:var(--stage-accent-ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+}
+.pad span{font-family:var(--font-display);font-size:2rem;font-weight:700;line-height:1.3}
+.pad small{font-size:var(--fs-sm);opacity:.8}
+
+.toast{
+  position:fixed;z-index:50;left:50%;transform:translateX(-50%);
+  bottom:calc(env(safe-area-inset-bottom, 0px) + 20px);
+  max-width:min(92vw,460px);padding:.6rem 1rem;border-radius:12px;text-align:center;font-size:var(--fs-sm);
+  background:var(--fg);color:var(--bg);
+}
+
+@media (max-height:480px){
+  .full{gap:4px;padding-top:calc(env(safe-area-inset-top, 0px) + 2px);padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 4px)}
+  .play{width:54px;height:54px}
+  .cb{min-height:44px}
+  .cb small{display:none}
+  .st-bottom{flex-direction:row;align-items:center;gap:14px}
+  .seek{flex:1}
+  .pad{min-height:84px}
+  .pad span{font-size:1.4rem}
+  .st-title span{font-size:1.1rem}
+}
+@media (prefers-reduced-motion: reduce){
+  .ln-a.in{animation:none}
+  .play:active,.pad:active{transform:none}
+}
+</style>
+
+<div id="app" dir="rtl" lang="ar">
+
+<main id="v-lib" class="page">
+  <header class="lib-head">
+    <div>
+      <h1 class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a4 4 0 0 0 4-4V6a4 4 0 0 0-8 0v5a4 4 0 0 0 4 4zm7-4h-2a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>مارينا محب <span>تغنّي</span></h1>
+      <p class="lib-sum" id="lib-sum">قائمة الأغاني بترتيب الغنا</p>
+    </div>
+    <div class="lib-btns">
+      <label class="btn" for="lib-files">ضيف ملفات موسيقى</label>
+      <input id="lib-files" class="vh" type="file" multiple accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac">
+      <label class="btn" for="lib-dir" id="lib-dir-l">ضيف فولدر كامل</label>
+      <input id="lib-dir" class="vh" type="file" webkitdirectory multiple>
+      <button class="btn primary" id="btn-new" type="button">أغنية جديدة</button>
+    </div>
+  </header>
+  <div class="drv" id="drv" hidden>
+    <span id="drv-t"></span>
+    <button class="btn primary" id="drv-go" type="button">زامن مع Google Drive</button>
+    <button class="btn" id="drv-install" type="button" hidden>ثبّت كبرنامج</button>
+  </div>
+  <nav class="gigs" id="gigs" aria-label="الحفلات"></nav>
+  <div class="gigbar" id="gigbar" hidden>
+    <label class="vh" for="gig-name">اسم الحفلة</label>
+    <input id="gig-name" type="text" autocomplete="off" dir="auto">
+    <button class="btn primary" id="gig-pick" type="button">اختار الأغاني</button>
+    <button class="btn danger" id="gig-del" type="button">امسح الحفلة</button>
+  </div>
+  <p class="note" id="lib-note" hidden></p>
+  <p class="sync" id="lib-sync" hidden><span id="lib-sync-t"></span><button class="btn" id="lib-sync-retry" type="button" hidden>جرّب تاني</button></p>
+  <ol class="list" id="list"></ol>
+  <div class="empty" id="empty">
+    <p class="empty-t" id="empty-t">بجيب الأغاني المحفوظة…</p>
+    <p class="empty-d" id="empty-d"></p>
+  </div>
+  <p class="foot" id="lib-foot"></p>
+  <div class="lib-btns" id="lib-backup" hidden>
+    <button class="btn" id="bk-out" type="button">خد نسخة احتياطية</button>
+    <label class="btn" for="bk-in">رجّع نسخة احتياطية</label>
+    <input id="bk-in" class="vh" type="file" accept=".json,application/json">
+  </div>
+</main>
+
+<section id="v-edit" class="page" hidden>
+  <header class="ed-head">
+    <button class="btn ghost" id="ed-back" type="button">رجوع</button>
+    <h2 id="ed-title">أغنية جديدة</h2>
+  </header>
+  <form id="ed-form" class="form" novalidate>
+    <label class="fld"><span>اسم الأغنية</span>
+      <input id="f-title" type="text" autocomplete="off" dir="auto"></label>
+    <label class="fld"><span>المطرب أو ملاحظة <small>(اختياري)</small></span>
+      <input id="f-artist" type="text" autocomplete="off" dir="auto"></label>
+    <div class="fld"><span>ملف الموسيقى</span>
+      <div class="file">
+        <label class="btn" for="f-audio">اختار ملف</label>
+        <input id="f-audio" class="vh" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac">
+        <span class="file-name" id="f-audio-name"></span>
+      </div>
+      <small>الملف بيترفع على حسابك، وبينزل لوحده على أي جهاز تاني تفتح منه.</small>
+    </div>
+    <div class="fld"><span><label for="f-lyrics">الكلمات</label></span>
+      <textarea id="f-lyrics" dir="auto" spellcheck="false"></textarea>
+      <small>كل جملة غنائية في سطر لوحدها. للتكرار اكتب ×2 في آخر السطر، أو [لازمة ×2] عشان المقطع كله يتكرر. ولفاصل الموسيقى اكتب مدته بالثواني: [موسيقى 20ث]. «توزيع تقريبي للتوقيت» بيوزّع السطور على طول الأغنية لوحده وإنت تظبط بعدها. ولو معاك كلمات بتوقيتها (صيغة LRC) الصقها زي ما هي.</small>
+      <div><a class="btn" id="f-search" target="_blank" rel="noopener" href="https://www.google.com/search?q=">دوّر على الكلمات في جوجل</a></div>
+    </div>
+    <div class="ed-actions">
+      <button class="btn primary" type="submit" id="ed-save-sync">حفظ ومزامنة</button>
+      <button class="btn" type="button" id="ed-auto">توزيع تقريبي للتوقيت</button>
+      <button class="btn" type="button" id="ed-save">حفظ بس</button>
+      <button class="btn danger" type="button" id="ed-del" hidden>امسح الأغنية</button>
+    </div>
+  </form>
+</section>
+
+<section id="v-sync" class="full" hidden>
+  <header class="st-top">
+    <button class="ib" id="sy-back" type="button" aria-label="خروج من غير حفظ"></button>
+    <div class="st-title"><span id="sy-title"></span><small id="sy-prog"></small></div>
+    <span class="time" id="sy-time">0:00</span>
+  </header>
+  <div class="sy-mid">
+    <p class="sy-prev" id="sy-prev"></p>
+    <p class="sec off" id="sy-sec" style="width:auto"></p>
+    <p class="sy-hint" id="sy-hint"></p>
+    <p class="sy-cur" id="sy-cur" role="button" tabindex="0" title="دوس على السطر عشان تعدّل نصه"></p>
+    <input class="sy-edit" id="sy-edit" type="text" dir="auto" autocomplete="off" aria-label="نص السطر" hidden>
+    <p class="sy-next" id="sy-next" role="button" tabindex="0" title="دوس على السطر عشان تعدّل نصه"></p>
+  </div>
+  <div class="sy-bottom">
+    <div class="sy-ctl">
+      <button class="btn sm" id="sy-undo" type="button">رجّع سطر</button>
+      <button class="btn sm" id="sy-toggle" type="button">وقّف شوية</button>
+      <button class="btn sm" id="sy-reset" type="button">من الأول</button>
+      <button class="btn sm" id="sy-save" type="button">حفظ وخروج</button>
+    </div>
+    <div class="sy-ctl" aria-label="تصليح السطور">
+      <button class="btn sm" id="sy-mus" type="button">♪ موسيقى</button>
+      <button class="btn sm" id="sy-rep" type="button">كرّر السطور اللي فاتت</button>
+      <button class="btn sm" id="sy-dup" type="button">كرّر السطر ده</button>
+      <button class="btn sm" id="sy-new" type="button">سطر جديد بعده</button>
+      <button class="btn sm" id="sy-del" type="button">امسح السطر الجاي</button>
+      <button class="btn sm" id="sy-back10" type="button">ارجع 10 ثواني</button>
+    </div>
+    <button class="pad" id="sy-pad" type="button">
+      <span id="sy-pad-t">ابدأ الموسيقى</span>
+      <small id="sy-pad-d">وبعدها دوس هنا مع بداية كل سطر</small>
+    </button>
+  </div>
+</section>
+
+<section id="v-stage" class="full" hidden>
+  <header class="st-top">
+    <button class="ib" id="st-back" type="button" aria-label="رجوع للقائمة"></button>
+    <div class="st-title"><span id="st-title"></span><small id="st-sub"></small></div>
+    <button class="ib" id="st-smaller" type="button" aria-label="صغّر خط الكلمات">أ−</button>
+    <button class="ib" id="st-bigger" type="button" aria-label="كبّر خط الكلمات">أ+</button>
+    <button class="ib" id="st-more" type="button" aria-label="أدوات" aria-expanded="false"></button>
+  </header>
+  <div class="st-tools" id="st-tools" hidden>
+    <div class="tool">
+      <span>الطبقة (بالنص تون)</span>
+      <button class="btn sm" id="st-tr-down" type="button" aria-label="نزّل الطبقة نص تون">− نزّل</button>
+      <output id="st-tr" class="time">0</output>
+      <button class="btn sm" id="st-tr-up" type="button" aria-label="علّي الطبقة نص تون">+ علّي</button>
+    </div>
+    <div class="tool">
+      <span>توقيت الكلمات</span>
+      <button class="btn sm" id="st-late" type="button">أخّرها</button>
+      <output id="st-off" class="time">0.0</output>
+      <button class="btn sm" id="st-early" type="button">بدّرها</button>
+    </div>
+    <div class="tool" id="st-ltool">
+      <span>السطر اللي على الشاشة</span>
+      <button class="btn sm" id="st-l-late" type="button">أخّره</button>
+      <button class="btn sm" id="st-l-early" type="button">بدّره</button>
+      <button class="btn sm" id="st-l-sync" type="button">زامن من هنا</button>
+    </div>
+    <div class="tool">
+      <span>الكلمات كلها مرحّلة سطر؟</span>
+      <button class="btn sm" id="st-all-early" type="button">قدّم الكل سطر</button>
+      <button class="btn sm" id="st-all-late" type="button">أخّر الكل سطر</button>
+    </div>
+    <button class="btn sm" id="st-resync" type="button">مزامنة من الأول</button>
+    <button class="btn sm" id="st-edit" type="button">تعديل الأغنية</button>
+    <button class="btn sm" id="st-fs" type="button">ملء الشاشة</button>
+  </div>
+  <div class="st-mid">
+    <div class="st-two" id="st-two">
+      <p class="sec off" id="st-sec"></p>
+      <p class="count off" id="st-count"></p>
+      <p class="ln-p" id="st-p"></p>
+      <p class="ln-a" id="st-a"></p>
+      <p class="ln-b" id="st-b"></p>
+      <p class="ln-b far" id="st-c"></p>
+    </div>
+    <div class="st-plain" id="st-plain" hidden></div>
+  </div>
+  <div class="st-note" id="st-note" hidden><span id="st-note-t"></span><span class="acts" id="st-note-a"></span></div>
+  <footer class="st-bottom">
+    <div class="seek" dir="ltr">
+      <span class="time" id="st-cur">0:00</span>
+      <input type="range" id="st-seek" min="0" max="100" step="0.1" value="0" aria-label="مكان التشغيل">
+      <span class="time" id="st-dur">--:--</span>
+    </div>
+    <div class="ctl">
+      <button class="cb" id="st-prev" type="button"><span id="ic-prev"></span><small>السابقة</small></button>
+      <button class="cb" id="st-restart" type="button"><span id="ic-restart"></span><small>من الأول</small></button>
+      <button class="play" id="st-play" type="button" aria-label="تشغيل"></button>
+      <button class="cb" id="st-next" type="button"><span id="ic-next"></span><small>التالية</small></button>
+    </div>
+  </footer>
+  <input id="st-file" class="vh" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" tabindex="-1" aria-hidden="true">
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</div>
+
+<script>
+(function(){
+'use strict';
+document.documentElement.lang = 'ar';
+document.documentElement.dir = 'rtl';
+
+var $ = function(id){ return document.getElementById(id); };
+var KEY = 'saltana.songs.v1', KEY_LS = 'saltana.ls', LEAD = 0.35;
+
+var IC = {
+  play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>',
+  restart:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg>',
+  next:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6v12l-9-6zM6 6h2v12H6z"/></svg>',
+  prev:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6v12l9-6zM16 6h2v12h-2z"/></svg>',
+  back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11h10.2l-3.6-3.6L13 6l6 6-6 6-1.4-1.4 3.6-3.6H5z"/></svg>',
+  up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7l6 7H6z"/></svg>',
+  down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17l-6-7h12z"/></svg>',
+  edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V20h3.5L18 9.5 14.5 6zM19.7 7.8a1 1 0 0 0 0-1.4l-2.1-2.1a1 1 0 0 0-1.4 0l-1.3 1.3L18.4 9z"/></svg>',
+  check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 11-11-1.4-1.4z"/></svg>',
+  more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
+};
+
+/* ---------- small helpers ---------- */
+function h(tag, attrs){
+  var e = document.createElement(tag), k, v, i, c;
+  for (k in (attrs || {})) {
+    v = attrs[k];
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k === 'text') e.textContent = v;
+    else if (k === 'icon') e.innerHTML = IC[v];           /* static markup only */
+    else if (k.slice(0,2) === 'on') e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (i = 2; i < arguments.length; i++) {
+    c = arguments[i];
+    if (c == null || c === false) continue;
+    e.appendChild(c.nodeType ? c : document.createTextNode(String(c)));
+  }
+  return e;
+}
+function fmt(s){
+  if (!isFinite(s) || s < 0) s = 0;
+  s = Math.floor(s);
+  var m = Math.floor(s / 60), r = s % 60;
+  return m + ':' + (r < 10 ? '0' : '') + r;
+}
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+function countLabel(n){
+  if (n === 1) return 'أغنية واحدة';
+  if (n === 2) return 'أغنيتين';
+  if (n >= 3 && n <= 10) return n + ' أغاني';
+  return n + ' أغنية';
+}
+var toastTimer = 0;
+function toast(msg, ms){
+  var t = $('toast');
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.hidden = true; }, ms || 3200);
+}
+function lsGet(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }
+
+/* ---------- lyrics model ---------- */
+function parseLyrics(text, old){
+  var out = [], lrc = false, sec = null;
+  var closeSec = function(){           /* [لازمة ×2] repeats everything up to the next [..] line */
+    if (sec && sec.rep > 1) {
+      var block = out.slice(sec.start), n;
+      for (n = 1; n < sec.rep; n++) block.forEach(function(l){ out.push(JSON.parse(JSON.stringify(l))); });
+    }
+    sec = null;
+  };
+  String(text || '').split(/\r?\n/).forEach(function(raw){
+    var s = raw.trim(); if (!s) return;
+    if (/^\[[a-z]{2,}:.*\]$/i.test(s)) return;                       /* LRC header tags */
+    var tm = s.match(/^((?:\[\d{1,3}:\d{2}(?:[.:]\d{1,3})?\]\s*)+)(.*)$/);
+    if (tm) {
+      var x = tm[2].trim(); if (!x) return;
+      var p = tm[1].match(/\[(\d{1,3}):(\d{2})(?:[.:](\d{1,3}))?\]/);
+      var t = Number(p[1]) * 60 + Number(p[2]) + (p[3] ? Number('0.' + p[3]) : 0);
+      lrc = true;
+      out.push({k:'l', x:x, t:Math.round(t * 100) / 100});
+      return;
+    }
+    var m = s.match(/^\[(.+)\]$/);
+    if (m) {
+      closeSec();
+      var name = m[1].trim(), rep = 1, gap = 0;
+      var r = name.match(/^(.*?)(?:\s+[xX*]|\s*×)\s*(\d{1,2})$/);
+      if (r && r[1].trim()) { name = r[1].trim(); rep = clamp(Number(r[2]), 1, 12); }
+      var gm = name.match(/^(.*?)\s*(\d{1,3})\s*(?:ثانية|ثواني|ث|sec|s)$/i);
+      if (gm && gm[1].trim()) { name = gm[1].trim(); gap = clamp(Number(gm[2]), 1, 300); }
+      var o = {k:'s', x:name}; if (gap) o.gap = gap;
+      sec = {rep:rep, start:out.length};
+      out.push(o);
+      return;
+    }
+    var rp = s.match(/^(.*\S)(?:\s+[xX*]|\s*×)\s*(\d{1,2})$/), n = 1;
+    if (rp) { s = rp[1]; n = clamp(Number(rp[2]), 1, 12); }
+    while (n-- > 0) out.push({k:'l', x:s, t:null});
+  });
+  closeSec();
+  if (lrc) return out;
+  var oldL = (old || []).filter(function(l){ return l.k === 'l'; });
+  var newL = out.filter(function(l){ return l.k === 'l'; });
+  var i;
+  if (oldL.length === newL.length) {
+    for (i = 0; i < newL.length; i++) newL[i].t = typeof oldL[i].t === 'number' ? oldL[i].t : null;
+  } else {
+    for (i = 0; i < newL.length && i < oldL.length; i++) {
+      if (newL[i].x !== oldL[i].x) break;
+      newL[i].t = typeof oldL[i].t === 'number' ? oldL[i].t : null;
+    }
+  }
+  return out;
+}
+function lyricsText(lines){
+  var out = [];
+  (lines || []).forEach(function(l, i){
+    if (l.k === 's') { if (i) out.push(''); out.push('[' + l.x + (l.gap ? ' ' + l.gap + 'ث' : '') + ']'); }
+    else out.push(l.x);
+  });
+  return out.join('\n');
+}
+/* Rough timing with no listening: music gaps take their stated seconds, the rest is shared between lines by length. */
+function autoTime(song, dur){
+  var items = [], gaps = 0, wsum = 0, pend = 0, seen = false;
+  (song.lines || []).forEach(function(l){
+    if (l.k === 's') { pend += l.gap || (MUSIC_SEC.test(l.x) ? 12 : 0); return; }
+    if (isMus(l.x)) { items.push({l:l, gap:pend, w:0, hold:12}); gaps += pend + 12; pend = 0; seen = true; return; }
+    if (!seen && !pend) pend = Math.min(15, dur * 0.08);
+    seen = true;
+    var w = clamp(l.x.replace(/[^\p{L}\p{N}]/gu, '').length, 8, 40);
+    items.push({l:l, gap:pend, w:w}); gaps += pend; wsum += w; pend = 0;
+  });
+  if (!items.length) return 0;
+  var tail = pend || Math.min(8, dur * 0.04), scale = 1;
+  if (dur - gaps - tail < dur * 0.3) scale = clamp((dur * 0.7 - tail) / (gaps || 1), 0.05, 1);   /* gaps longer than the track: shrink them */
+  var room = Math.max(1, dur - gaps * scale - tail), per = room / (wsum || 1), t = 0, sung = 0;
+  items.forEach(function(it){ t += it.gap * scale; it.l.t = Math.round(t * 100) / 100; t += it.hold ? it.hold * scale : it.w * per; if (!it.hold) sung++; });
+  return room / (sung || 1);          /* average seconds a line gets */
+}
+function measure(blob){
+  return new Promise(function(res){
+    var el = new Audio(), url = URL.createObjectURL(blob), done = false;
+    var fin = function(v){ if (done) return; done = true; try { URL.revokeObjectURL(url); } catch (e) {} res(v); };
+    el.preload = 'metadata';
+    el.onloadedmetadata = function(){ fin(isFinite(el.duration) ? el.duration : 0); };
+    el.onerror = function(){ fin(0); };
+    setTimeout(function(){ fin(0); }, 8000);
+    el.src = url;
+  });
+}
+var MUSIC_SEC = /موسيق|مقدم|فاصل|لزم|صولو|intro|music|solo|instrumental|outro/i;
+function isMus(x){ return /^[\s♪]*(موسيقى|موسيقي|music)[\s♪]*$/i.test(x || ''); }
+function prep(song){
+  var lyr = [], sec = '', mus = false;
+  ((song && song.lines) || []).forEach(function(l){
+    if (l.k === 's') { sec = l.x; if (l.gap || MUSIC_SEC.test(l.x)) mus = true; }
+    else { lyr.push({x:l.x, t:l.t, sec:sec, mus:mus}); mus = false; }     /* mus: a music break comes right before this line */
+  });
+  return lyr;
+}
+function isSynced(lyr){
+  return lyr.length > 0 && lyr.every(function(l){ return typeof l.t === 'number'; });
+}
+
+/* ---------- audio files: kept on this device (IndexedDB), with an in-memory copy ---------- */
+var AUD = new Set(), MEM = new Map(), idbP = null;
+function idb(){
+  if (!idbP) idbP = new Promise(function(res, rej){
+    try {
+      var r = indexedDB.open('saltana', 1);
+      r.onupgradeneeded = function(){ r.result.createObjectStore('audio'); };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    } catch (e) { rej(e); }
+  });
+  return idbP;
+}
+function idbReq(mode, fn){
+  return idb().then(function(d){
+    return new Promise(function(res, rej){
+      try {
+        var tx = d.transaction('audio', mode), rq = fn(tx.objectStore('audio'));
+        tx.oncomplete = function(){ res(rq.result); };
+        tx.onerror = tx.onabort = function(){ rej(tx.error); };
+      } catch (e) { rej(e); }
+    });
+  });
+}
+function audioPut(id, file){
+  MEM.set(id, file); AUD.add(id);
+  return idbReq('readwrite', function(s){ return s.put(file, id); }).catch(function(){
+    toast('الملف هيشتغل دلوقتي بس، الجهاز مش سامح بحفظه');
+  });
+}
+function audioGet(id){
+  if (MEM.has(id)) return Promise.resolve(MEM.get(id));
+  return idbReq('readonly', function(s){ return s.get(id); }).then(function(b){
+    if (b) { MEM.set(id, b); return b; }
+    return null;
+  }).catch(function(){ return null; });
+}
+function audioDel(id){
+  MEM.delete(id); AUD.delete(id);
+  return idbReq('readwrite', function(s){ return s.delete(id); }).catch(function(){});
+}
+function audioKeys(){
+  return idbReq('readonly', function(s){ return s.getAllKeys(); }).then(function(keys){
+    (keys || []).forEach(function(k){ AUD.add(String(k)); });
+  }).catch(function(){});
+}
+
+/* ---------- transport: <audio> first, Web Audio if the element refuses, silent clock with no file ---------- */
+var A = {
+  mode:'clock', el:null, ctx:null, buf:null, src:null, blob:null, url:null,
+  playing:false, busy:false, base:0, startedAt:0, dur:0, fb:180, gen:0, onend:null,
+  load:function(blob, fb){
+    var self = this;
+    this.gen++;
+    this.pause();
+    if (this.url) { try { URL.revokeObjectURL(this.url); } catch (e) {} this.url = null; }
+    this.buf = null; this.blob = blob || null; this.base = 0; this.dur = 0; this.fb = fb || 180; this.busy = false; this.rate = 1;
+    if (!blob) {
+      this.mode = 'clock'; this.dur = this.fb;
+      if (this.el) { this.el.removeAttribute('src'); try { this.el.load(); } catch (e) {} }
+      return;
+    }
+    this.mode = 'el';
+    if (!this.el) {
+      var el = this.el = new Audio();
+      el.preload = 'auto';
+      el.addEventListener('durationchange', function(){ if (self.mode === 'el' && isFinite(el.duration)) self.dur = el.duration; });
+      el.addEventListener('playing', function(){ if (self.mode === 'el') self.playing = true; });
+      el.addEventListener('pause', function(){ if (self.mode === 'el') self.playing = false; });
+      el.addEventListener('ended', function(){ if (self.mode === 'el') { self.playing = false; if (self.onend) self.onend(); } });
+      el.addEventListener('error', function(){ if (self.mode === 'el' && self.blob) self.toBuffer(false); });
+    }
+    this.url = URL.createObjectURL(blob);
+    this.el.src = this.url;
+    try { this.el.load(); } catch (e) {}
+  },
+  toBuffer:function(thenPlay){
+    var self = this;
+    if (this.mode !== 'el' || !this.blob) return;
+    var g = this.gen, t = 0;
+    try { t = this.el.currentTime || 0; this.el.pause(); } catch (e) {}
+    this.mode = 'buf'; this.playing = false; this.busy = true; this.base = t;
+    var C = window.AudioContext || window.webkitAudioContext;
+    Promise.resolve().then(function(){
+      if (!C) throw new Error('no web audio');
+      self.ctx = self.ctx || new C();
+      return self.blob.arrayBuffer();
+    }).then(function(ab){
+      return new Promise(function(res, rej){
+        var p = self.ctx.decodeAudioData(ab, res, rej);
+        if (p && p.catch) p.catch(rej);
+      });
+    }).then(function(buf){
+      if (g !== self.gen) return;
+      self.buf = buf; self.dur = buf.duration; self.busy = false;
+      self.base = Math.min(self.base, buf.duration);
+      if (thenPlay) self.play();
+    }).catch(function(){
+      if (g !== self.gen) return;
+      self.mode = 'clock'; self.dur = self.fb; self.busy = false; self.blob = null;
+      toast('الملف ده مش راضي يشتغل. جرّب MP3 أو M4A');
+    });
+  },
+  time:function(){
+    if (this.mode === 'el') return this.el ? (this.el.currentTime || 0) : 0;
+    if (!this.playing) return this.base;
+    if (this.mode === 'buf') return Math.min(this.dur, this.base + (this.ctx.currentTime - this.startedAt));
+    return Math.min(this.dur, this.base + (performance.now() - this.startedAt) / 1000);
+  },
+  play:function(){
+    var self = this;
+    if (this.playing || this.busy) return;
+    if (this.mode === 'el') {
+      this.playing = true;
+      var p = this.el.play();
+      if (p && p.catch) p.catch(function(err){
+        self.playing = false;
+        if (err && err.name === 'NotSupportedError') self.toBuffer(true);
+        else if (err && err.name !== 'AbortError') toast('مش قادر أشغّل الموسيقى، دوس تشغيل تاني');
+      });
+    } else if (this.mode === 'buf') {
+      if (!this.buf) return;
+      try { if (this.ctx.resume) this.ctx.resume(); } catch (e) {}
+      if (this.base >= this.dur - 0.05) this.base = 0;
+      var s = this.ctx.createBufferSource();
+      s.buffer = this.buf; s.playbackRate.value = this.rate || 1; s.connect(this.ctx.destination); s.start(0, this.base * (this.rate || 1));
+      this.src = s; this.startedAt = this.ctx.currentTime; this.playing = true;
+    } else {
+      if (this.base >= this.dur - 0.05) this.base = 0;
+      this.startedAt = performance.now(); this.playing = true;
+    }
+  },
+  pause:function(){
+    if (this.mode === 'el') { try { if (this.el) this.el.pause(); } catch (e) {} this.playing = false; return; }
+    if (this.playing) this.base = this.time();
+    if (this.src) { try { this.src.stop(); } catch (e) {} this.src = null; }
+    this.playing = false;
+  },
+  seek:function(t){
+    t = Math.max(0, this.dur ? Math.min(t, this.dur) : t);
+    if (this.mode === 'el') { try { this.el.currentTime = t; } catch (e) {} return; }
+    var was = this.playing;
+    if (was) this.pause();
+    this.base = t;
+    if (was) this.play();
+  },
+  toggle:function(){ if (this.playing) this.pause(); else this.play(); }
+};
+
+/* ---------- transpose: change the key without changing the speed ----------
+   The track is time-stretched once (overlap-add with a best-match search), then played faster or slower by the
+   same factor, so the length and the lyric timing stay exactly as they were and only the pitch moves. */
+A.useBuffer = function(buf, rate, dur, pos){
+  this.gen++;
+  this.pause();
+  if (this.el) { try { this.el.pause(); } catch (e) {} }
+  this.mode = 'buf'; this.buf = buf; this.rate = rate; this.dur = dur; this.base = Math.min(pos || 0, dur); this.busy = false;
+};
+function stretchPcm(chs, sr, f, onPct, cancelled){
+  var n = chs[0].length, S = Math.round(sr * 0.064), O = Math.round(sr * 0.012), W = Math.round(sr * 0.022);
+  var hopOut = S - O, hopIn = hopOut / f, nc = chs.length, c, j;
+  var out = [], tail = [], mono = chs[0];
+  if (nc > 1) { mono = new Float32Array(n); for (j = 0; j < n; j++) mono[j] = (chs[0][j] + chs[1][j]) * 0.5; }
+  var outLen = Math.ceil(n * f) + 2 * S;
+  for (c = 0; c < nc; c++) { out.push(new Float32Array(outLen)); tail.push(new Float32Array(O)); }
+  var tailM = new Float32Array(O);
+  if (n < 3 * S) return Promise.resolve({chs:chs.map(function(a){ return a.slice(); }), len:n});
+  for (c = 0; c < nc; c++) { out[c].set(chs[c].subarray(0, hopOut)); tail[c].set(chs[c].subarray(hopOut, S)); }
+  tailM.set(mono.subarray(hopOut, S));
+  var o = hopOut, pos = 0, total = Math.max(1, Math.floor((n - W - S) / hopIn));
+  return new Promise(function(res, rej){
+    var frame = 0;
+    (function run(){
+      try {
+        if (cancelled && cancelled()) { rej(new Error('cancelled')); return; }
+        var stop = frame + 400;
+        for (; frame < stop; frame++) {
+          pos += hopIn;
+          var p0 = Math.round(pos);
+          if (p0 + W + S >= n || o + S >= outLen) { frame = -1; break; }
+          var best = 0, bestScore = -Infinity, k, cc, nn, v;
+          for (k = 0; k < W; k += 2) {                      /* where does the input line up best with what was just written? */
+            cc = 0; nn = 1e-9;
+            for (j = 0; j < O; j += 4) { v = mono[p0 + k + j]; cc += v * tailM[j]; nn += v * v; }
+            v = cc / Math.sqrt(nn);
+            if (v > bestScore) { bestScore = v; best = k; }
+          }
+          var q = p0 + best, w;
+          for (c = 0; c < nc; c++) {
+            var src = chs[c], dst = out[c], tl = tail[c];
+            for (j = 0; j < O; j++) { w = j / O; dst[o + j] = tl[j] * (1 - w) + src[q + j] * w; }
+            dst.set(src.subarray(q + O, q + hopOut), o + O);
+            tl.set(src.subarray(q + hopOut, q + S));
+          }
+          tailM.set(mono.subarray(q + hopOut, q + S));
+          o += hopOut;
+        }
+        if (frame < 0) {
+          for (c = 0; c < nc; c++) out[c].set(tail[c], o);
+          res({chs:out, len:o + O});
+          return;
+        }
+        if (onPct) onPct(Math.min(99, Math.round(frame / total * 100)));
+        setTimeout(run, 0);
+      } catch (e) { rej(e); }
+    })();
+  });
+}
+var TR = { job:0, pcm:null, pcmId:null, timer:0, resume:false };
+function getPcm(id, blob){
+  if (TR.pcmId === id && TR.pcm) return Promise.resolve(TR.pcm);
+  var C = window.AudioContext || window.webkitAudioContext;
+  if (!C) return Promise.reject(new Error('no web audio'));
+  A.ctx = A.ctx || new C();
+  return blob.arrayBuffer().then(function(ab){
+    return new Promise(function(res, rej){ var p = A.ctx.decodeAudioData(ab, res, rej); if (p && p.catch) p.catch(rej); });
+  }).then(function(buf){ TR.pcm = buf; TR.pcmId = id; return buf; });
+}
+function retune(id, blob, n, pos, play){
+  var job = ++TR.job;
+  if (!n) {                                                   /* back to the original key: the plain file again */
+    A.load(blob, clockDur()); if (pos) A.seek(pos);
+    ST.tuning = ''; stageNote(); if (play) A.play();
+    return;
+  }
+  var f = Math.pow(2, n / 12);
+  A.pause(); A.busy = true; ST.tuning = 'بجهّز الطبقة الجديدة…'; stageNote();
+  getPcm(id, blob).then(function(pcm){
+    if (job !== TR.job) throw new Error('cancelled');
+    var chs = [], c;
+    for (c = 0; c < Math.min(2, pcm.numberOfChannels); c++) chs.push(pcm.getChannelData(c));
+    return stretchPcm(chs, pcm.sampleRate, f, function(pct){
+      if (job === TR.job) { ST.tuning = 'بجهّز الطبقة الجديدة… ' + pct + '%'; stageNote(); }
+    }, function(){ return job !== TR.job; }).then(function(r){
+      var buf = A.ctx.createBuffer(r.chs.length, r.len, pcm.sampleRate), c2;
+      for (c2 = 0; c2 < r.chs.length; c2++) buf.getChannelData(c2).set(r.chs[c2].subarray(0, r.len));
+      return {buf:buf, dur:pcm.duration};
+    });
+  }).then(function(r){
+    if (job !== TR.job || view !== 'stage' || ST.id !== id) return;
+    A.useBuffer(r.buf, f, r.dur, pos);
+    ST.tuning = ''; stageNote();
+    if (play) A.play();
+  }).catch(function(){
+    if (job !== TR.job) return;
+    A.busy = false; ST.tuning = ''; A.load(blob, clockDur()); if (pos) A.seek(pos);
+    stageNote(); toast('مش قادر أغيّر طبقة الملف ده، هيشتغل بطبقته الأصلية', 5000);
+  });
+}
+function trLabel(n){ return (n > 0 ? '+' : '') + (n || 0); }
+function setTr(d){
+  var s = song(); if (!s) return;
+  var n = clamp((s.tr || 0) + d, -6, 6);
+  if (n === (s.tr || 0)) { toast('ده آخر حد للطبقة'); return; }
+  var copy = JSON.parse(JSON.stringify(s)); if (n) copy.tr = n; else delete copy.tr;
+  saveSong(copy, true);
+  $('st-tr').textContent = trLabel(n); stageStatic();
+  var pos = A.time(), was = A.playing || TR.resume, id = s.id;
+  TR.resume = was; A.pause(); TR.job++;
+  clearTimeout(TR.timer);
+  TR.timer = setTimeout(function(){                           /* a few quick presses become one job */
+    TR.resume = false;
+    audioGet(id).then(function(blob){
+      if (view !== 'stage' || ST.id !== id) return;
+      if (!blob) { toast('ضيف ملف الموسيقى الأول عشان الطبقة تتغير'); return; }
+      retune(id, blob, n, pos, was);
+    });
+  }, 700);
+}
+$('st-tr-up').addEventListener('click', function(){ setTr(1); });
+$('st-tr-down').addEventListener('click', function(){ setTr(-1); });
+
+/* ---------- song store: account (db capability) when available, this device otherwise ---------- */
+var S = { songs:[], db:null, ready:false, cloud:false, slow:false, chains:{} };
+function cacheLoad(){
+  try { var v = JSON.parse(lsGet(KEY) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+function cacheSave(){ lsSet(KEY, JSON.stringify(S.songs)); }
+function byId(id){ for (var i = 0; i < S.songs.length; i++) if (S.songs[i].id === id) return S.songs[i]; return null; }
+function sorted(){
+  return S.songs.slice().sort(function(a, b){
+    return ((a.order || 0) - (b.order || 0)) || ((a.updatedAt || 0) - (b.updatedAt || 0));
+  });
+}
+function newId(){ return 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function body(song){
+  var o = { title:song.title || '', artist:song.artist || '', lines:song.lines || [], order:song.order || 0,
+            offset:song.offset || 0, updatedAt:song.updatedAt || Date.now() };
+  if (song.dur) o.dur = song.dur;
+  if (song.file) o.file = song.file;
+  if (song.tr) o.tr = song.tr;
+  if (song.dfile) { o.dfile = song.dfile; o.mime = song.mime || 'audio/mpeg'; if (song.dsize) o.dsize = song.dsize; }
+  if (song.asset) { o.asset = song.asset; o.mime = song.mime || 'audio/mpeg'; if (song.parts && song.parts.length > 1) o.parts = song.parts; }
+  if (song.example) o.example = true;
+  return o;
+}
+function chain(id, fn){
+  var p = (S.chains[id] || Promise.resolve()).then(fn, fn);
+  S.chains[id] = p.catch(function(){});
+  return p;
+}
+function saveSong(song, quiet){
+  song.updatedAt = Date.now();
+  var i = S.songs.findIndex(function(s){ return s.id === song.id; });
+  if (i < 0) S.songs.push(song); else S.songs[i] = song;
+  if (!S.db) { song.local = true; cacheSave(); renderLib(); if (S.drive) driveKick(5000); return Promise.resolve(); }
+  cacheSave(); renderLib();
+  var data = body(song);
+  return chain(song.id, function(){ return S.db.doc('songs/' + song.id).set(data); }).then(function(){
+    var cur = byId(song.id); if (cur && cur.local) { delete cur.local; cacheSave(); }
+  }).catch(function(){
+    var cur = byId(song.id); if (cur) { cur.local = true; cacheSave(); }
+    if (!quiet) toast('اتحفظت على الجهاز ده بس، مش قادر أوصل للحساب');
+  });
+}
+function deleteSong(id){
+  var gone = byId(id), asset = gone && gone.asset, pieces = gone ? assetIds(gone) : [];
+  S.songs = S.songs.filter(function(s){ return s.id !== id; });
+  cacheSave(); renderLib(); audioDel(id); audMark(id, null);
+  if (S.drive) { deadAdd(id); if (gone && gone.dfile) drTrash(gone.dfile); driveKick(3000); }
+  if (S.db) chain(id, function(){ return S.db.doc('songs/' + id).delete(); }).then(function(){
+    if (asset && CL.assets) pieces.forEach(function(x){ CL.assets.delete(x).catch(function(){}); });
+  }).catch(function(){
+    toast('ماتمسحتش من الحساب، جرّب تاني');
+  });
+}
+function initStore(){
+  S.songs = cacheLoad();
+  G.list = gigsLoad(); G.cur = lsGet(KEY_GC) || null;
+  renderLib();
+  if (CFG) { S.drive = true; S.off = 'file'; S.ready = true; renderLib(); return; }     /* own site: local first, synced through Drive */
+  var useP;
+  try { useP = (window.claude && window.claude.use) ? window.claude.use('db') : Promise.resolve(null); }
+  catch (e) { useP = Promise.resolve(null); }
+  Promise.resolve(useP).catch(function(){ return null; }).then(function(db){
+    if (!db) { S.off = (window.claude && window.claude.use) ? 'nodb' : 'file'; if (S.off === 'file') applySeed(); S.ready = true; renderLib(); return; }
+    S.db = db;
+    var first = true;
+    var timer = setTimeout(function(){ S.slow = true; S.ready = true; renderLib(); }, 10000);
+    var firstG = true;
+    db.collection('gigs').onSnapshot(function(snap){
+      var remote = snap.docs.map(function(d){
+        var o = JSON.parse(JSON.stringify(d.data() || {})); o.id = d.id;
+        if (!Array.isArray(o.songs)) o.songs = [];
+        return o;
+      });
+      var ids = new Set(remote.map(function(g){ return g.id; }));
+      var pending = G.list.filter(function(g){ return g.local && !ids.has(g.id); });
+      G.list = remote.concat(pending);
+      if ((!snap.metadata || !snap.metadata.fromCache) && firstG) { firstG = false; pending.forEach(function(g){ saveGig(g, true); }); }
+      gigsSave(); renderLib();
+    }, function(){});
+    db.collection('songs').onSnapshot(function(snap){
+      var remote = snap.docs.map(function(d){
+        var o = JSON.parse(JSON.stringify(d.data() || {})); o.id = d.id; return o;
+      });
+      var ids = new Set(remote.map(function(s){ return s.id; }));
+      var pending = S.songs.filter(function(s){ return s.local && !ids.has(s.id); });
+      S.songs = remote.concat(pending);
+      S.cloud = true; S.ready = true;
+      if (!snap.metadata || !snap.metadata.fromCache) {
+        clearTimeout(timer); S.slow = false;
+        if (first) { first = false; pending.forEach(function(s){ saveSong(s, true); }); }
+      }
+      cacheSave(); renderLib(); kick();
+    }, function(){
+      clearTimeout(timer);
+      S.db = null; S.cloud = false; S.ready = true; S.slow = false; S.off = 'nodb';
+      renderLib();
+    });
+  });
+}
+
+/* ---------- music in the account: each file is stored as a base64 text asset, so every device can fetch it ---------- */
+var KEY_AUD = 'saltana.aud', MAXB = 120 * 1024 * 1024, PART = 14 * 1024 * 1024;   /* big files (WAV) go up in several pieces */
+var CL = { assets:null, asked:false, keys:false, running:false, again:false, timer:0,
+           tried:{}, failed:{}, big:{}, fly:{}, stopUp:false, done:0, total:0 };
+function audMap(){ try { return JSON.parse(lsGet(KEY_AUD) || '{}') || {}; } catch (e) { return {}; } }
+function audMark(id, asset){
+  var m = audMap();
+  if (asset) m[id] = asset; else delete m[id];
+  lsSet(KEY_AUD, JSON.stringify(m));
+}
+function toB64(blob){
+  return new Promise(function(res, rej){
+    var r = new FileReader();
+    r.onload = function(){ var t = String(r.result); res(t.slice(t.indexOf(',') + 1)); };
+    r.onerror = function(){ rej(r.error); };
+    r.readAsDataURL(blob);
+  });
+}
+function fromB64(b64, mime){
+  b64 = String(b64).replace(/\s+/g, '');
+  var parts = [], step = 1048576, i = 0;
+  return new Promise(function(res, rej){
+    (function next(){
+      try {
+        if (i >= b64.length) { res(new Blob(parts, {type:mime})); return; }
+        var bin = atob(b64.slice(i, i + step)), u = new Uint8Array(bin.length), j;
+        for (j = 0; j < bin.length; j++) u[j] = bin.charCodeAt(j);
+        parts.push(u); i += step;
+        setTimeout(next, 0);
+      } catch (e) { rej(e); }
+    })();
+  });
+}
+function assetIds(song){ return (song.parts && song.parts.length) ? song.parts.slice() : (song.asset ? [song.asset] : []); }
+function fetchAudio(song){          /* account -> this device */
+  var id = song.id, asset = song.asset;
+  if (CL.fly[id]) return CL.fly[id];
+  var mime = song.mime || 'audio/mpeg', got = [];
+  var p = assetIds(song).reduce(function(q, pid){
+    return q.then(function(){ return fetch('/_blob/' + pid); }).then(function(r){
+      if (!r.ok) throw new Error('http ' + r.status);
+      return r.text();
+    }).then(function(t){ return fromB64(t, mime); }).then(function(b){ got.push(b); });
+  }, Promise.resolve()).then(function(){
+    var blob = new Blob(got, {type:mime});
+    if (!blob.size) throw new Error('empty');
+    return audioPut(id, blob).then(function(){ audMark(id, asset); return blob; });
+  });
+  CL.fly[id] = p;
+  var clear = function(){ delete CL.fly[id]; };
+  p.then(clear, clear);
+  return p;
+}
+function pushAudio(song){           /* this device -> account */
+  var id = song.id;
+  return audioGet(id).then(function(blob){
+    if (!blob) return;
+    if (blob.size > MAXB) { CL.big[id] = true; return; }
+    var ids = [], n = Math.max(1, Math.ceil(blob.size / PART)), q = Promise.resolve(), k;
+    var drop = function(){ ids.forEach(function(x){ CL.assets.delete(x).catch(function(){}); }); };   /* nothing points at them */
+    var one = function(k){
+      q = q.then(function(){ return toB64(blob.slice(k * PART, (k + 1) * PART)); }).then(function(b64){
+        return CL.assets.upload(new Blob([b64], {type:'text/plain'}), {type:'text/plain'});
+      }).then(function(res){ ids.push(res.id); });
+    };
+    for (k = 0; k < n; k++) one(k);
+    return q.then(function(){
+      var cur = byId(id);
+      if (!cur || cur.asset) { drop(); return; }
+      var copy = JSON.parse(JSON.stringify(cur));
+      copy.asset = ids[0]; copy.mime = blob.type || 'audio/mpeg';
+      if (ids.length > 1) copy.parts = ids; else delete copy.parts;
+      audMark(id, ids[0]);
+      return saveSong(copy, true);
+    }, function(e){ drop(); throw e; });
+  });
+}
+function ensureAudio(id){
+  return audioGet(id).then(function(blob){
+    var s = byId(id);
+    if (blob || !s) return blob;
+    if (s.dfile && S.drive && drTokenOk()) return drDown(s).then(function(){ return audioGet(id); }).catch(function(){ return null; });
+    if (!s.asset) return blob;
+    return fetchAudio(s).catch(function(){ return null; });
+  });
+}
+function localReplaced(id){         /* a new file was picked here: drop the old account copy, upload the new one */
+  var cur = byId(id); if (!cur) return;
+  audMark(id, null);
+  if (S.drive) {                     /* the Drive copy is the old file: unlink it so the new one goes up */
+    if (cur.dfile) { var was = cur.dfile, c2 = JSON.parse(JSON.stringify(cur)); delete c2.dfile; delete c2.dsize; saveSong(c2, true); drTrash(was); }
+    driveKick(2000);
+    return;
+  }
+  if (cur.asset) {
+    var olds = assetIds(cur), copy = JSON.parse(JSON.stringify(cur));
+    delete copy.asset; delete copy.mime; delete copy.parts;
+    saveSong(copy, true);
+    if (CL.assets) olds.forEach(function(x){ CL.assets.delete(x).catch(function(){}); });
+  }
+  delete CL.tried['u' + id]; delete CL.big[id];
+  kick();
+}
+function kick(){ clearTimeout(CL.timer); CL.timer = setTimeout(runSync, 1200); }
+function syncPlan(){
+  var m = audMap(), jobs = [], ups = [];
+  S.songs.forEach(function(s){
+    var has = AUD.has(s.id);
+    if (s.asset) {
+      if (has && !m[s.id]) audMark(s.id, s.asset);
+      else if ((!has || m[s.id] !== s.asset) && !CL.tried['d' + s.asset]) jobs.push({k:'d', id:s.id});
+    } else if (has && CL.assets && !CL.stopUp && !CL.big[s.id] && !CL.tried['u' + s.id]) ups.push({k:'u', id:s.id});
+  });
+  return jobs.concat(ups);
+}
+function runSync(){
+  if (!S.cloud || !CL.keys || !CL.asked) return;
+  if (CL.running) { CL.again = true; return; }
+  var jobs = syncPlan(), i = 0;
+  if (!jobs.length) { syncLine(); return; }
+  CL.running = true; CL.total = jobs.length; CL.done = 0; syncLine();
+  (function next(){
+    if (i >= jobs.length) {
+      CL.running = false; renderLib();
+      if (CL.again) { CL.again = false; kick(); }
+      return;
+    }
+    if (view === 'stage' || view === 'sync') { setTimeout(next, 2500); return; }   /* never compete with the music */
+    var j = jobs[i++], s = byId(j.id), p = Promise.resolve();
+    if (s && j.k === 'd' && s.asset) {
+      CL.tried['d' + s.asset] = true;
+      p = fetchAudio(s).then(function(){ delete CL.failed['d' + j.id]; }, function(){ CL.failed['d' + j.id] = true; });
+    } else if (s && j.k === 'u' && !s.asset && !CL.stopUp) {
+      CL.tried['u' + j.id] = true;
+      p = pushAudio(s).then(function(){ delete CL.failed['u' + j.id]; }, function(e){
+        var c = e && e.code;
+        if (c === 'too_large') { CL.big[j.id] = true; return; }
+        CL.failed['u' + j.id] = true;
+        if (c === 'quota_or_state' || c === 'rate_limited' || c === 'not_granted' || c === 'upstream_auth' ||
+            c === 'capability_disabled' || c === 'capability_removed') CL.stopUp = c;
+      });
+    }
+    p.then(function(){ CL.done++; renderLib(); next(); });
+  })();
+}
+function syncLine(){
+  var msg = '', retry = false;
+  if (S.cloud && S.songs.length) {
+    var miss = 0, local = 0, all = true;
+    S.songs.forEach(function(s){
+      var has = AUD.has(s.id);
+      if (!has && !s.asset) miss++;
+      if (has && !s.asset) local++;
+      if (!has || !s.asset) all = false;
+    });
+    var failed = Object.keys(CL.failed).length, big = Object.keys(CL.big).length;
+    if (CL.running) msg = 'بيزامن الموسيقى مع حسابك… ' + CL.done + ' من ' + CL.total;
+    else if (CL.stopUp === 'quota_or_state') { msg = 'مساحة الموسيقى على الحساب خلصت، فباقي الملفات هتفضل على الجهاز ده بس.'; retry = true; }
+    else if (failed) { msg = (failed === 1 ? 'ملف واحد ماتزامنش.' : failed + ' ملفات ماتزامنتش.'); retry = true; }
+    else if (CL.asked && !CL.assets && local) msg = 'الحساب المفتوح دلوقتي ماينفعش يرفع موسيقى، فالملفات اللي اتضافت منه هتفضل على الجهاز ده بس.';
+    else if (big) msg = (big === 1 ? 'ملف واحد' : big + ' ملفات') + ' أكبر من 120 ميجا، فهيفضل على الجهاز ده بس.';
+    else if (all) msg = 'كل الموسيقى متزامنة: موجودة على الجهاز ده وعلى حسابك.';
+    else if (miss) msg = countLabel(miss) + ' لسه من غير ملف موسيقى. دوس «ضيف ملفات موسيقى» واختار الملفات، وكل ملف هيروح لأغنيته.';
+  }
+  $('lib-sync-t').textContent = msg;
+  $('lib-sync-retry').hidden = !retry;
+  $('lib-sync').hidden = !msg;
+}
+$('lib-sync-retry').addEventListener('click', function(){
+  CL.tried = {}; CL.failed = {}; CL.stopUp = false;
+  clearTimeout(CL.timer); runSync(); renderLib();
+});
+
+/* ---------- one platform: this site, installed as an app, synced through the user's own Google Drive ----------
+   Local first: everything works offline from this device. A sync pulls library.json from the app's Drive folder,
+   merges it record by record (newest edit wins, deletions are remembered), moves music both ways, and pushes back.
+   Scope is drive.file only, so the app sees just the files it created itself. */
+var CFG = (window.MK_CONFIG && typeof window.MK_CONFIG === 'object') ? window.MK_CONFIG : null;
+var DAPI = 'https://www.googleapis.com/drive/v3/files', DUP = 'https://www.googleapis.com/upload/drive/v3/files';
+var KEY_TOK = 'mk.tok', KEY_DEAD = 'mk.dead', KEY_LAST = 'mk.last';
+var DR = { tok:null, exp:0, client:null, busy:false, again:false, timer:0, msg:'', err:'', last:0, done:0, total:0, failed:0, sig:null, install:null };
+function drConfigured(){ return !!(CFG && /\.apps\.googleusercontent\.com$/.test(CFG.clientId || '')); }
+function drTokenOk(){ return !!DR.tok && Date.now() < DR.exp; }
+function deadMap(){ try { return JSON.parse(lsGet(KEY_DEAD) || '{}') || {}; } catch (e) { return {}; } }
+function deadAdd(key){ var d = deadMap(); d[key] = Date.now(); lsSet(KEY_DEAD, JSON.stringify(d)); }
+function drAuth(){                  /* opens Google's own window, so it has to start from a tap */
+  return new Promise(function(res, rej){
+    if (!(window.google && google.accounts && google.accounts.oauth2)) { rej(new Error('offline')); return; }
+    if (!DR.client) DR.client = google.accounts.oauth2.initTokenClient({
+      client_id:CFG.clientId, scope:'https://www.googleapis.com/auth/drive.file',
+      callback:function(r){ if (DR.onTok) DR.onTok(r); }, error_callback:function(e){ if (DR.onErr) DR.onErr(e); }
+    });
+    DR.onTok = function(r){
+      if (r && r.access_token) {
+        DR.tok = r.access_token; DR.exp = Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000;
+        lsSet(KEY_TOK, JSON.stringify({t:DR.tok, e:DR.exp}));
+        res();
+      } else rej(new Error((r && r.error) || 'denied'));
+    };
+    DR.onErr = function(e){ rej(new Error((e && e.type) || 'closed')); };
+    DR.client.requestAccessToken({prompt:''});
+  });
+}
+function drFetch(url, opts){
+  opts = opts || {};
+  var hd = {Authorization:'Bearer ' + DR.tok}, k;
+  for (k in (opts.headers || {})) hd[k] = opts.headers[k];
+  opts.headers = hd;
+  return fetch(url, opts).then(function(r){
+    if (r.status === 401) { DR.tok = null; DR.exp = 0; lsSet(KEY_TOK, ''); var e = new Error('auth'); e.auth = true; throw e; }
+    if (!r.ok) { var e2 = new Error('drive ' + r.status); e2.status = r.status; throw e2; }
+    return r;
+  });
+}
+function drJson(url, opts){ return drFetch(url, opts).then(function(r){ return r.json(); }); }
+function drFolder(){
+  var q = encodeURIComponent("appProperties has { key='mk' and value='root' } and mimeType='application/vnd.google-apps.folder' and trashed=false");
+  return drJson(DAPI + '?q=' + q + '&fields=files(id)&spaces=drive').then(function(d){
+    if (d.files && d.files.length) return d.files[0].id;
+    return drJson(DAPI + '?fields=id', { method:'POST', headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({ name:CFG.folderName || 'Marina Moheb Karaoke - app data', mimeType:'application/vnd.google-apps.folder', appProperties:{mk:'root'} }) })
+      .then(function(f){ return f.id; });
+  });
+}
+function drLibGet(folder){
+  var q = encodeURIComponent("'" + folder + "' in parents and appProperties has { key='mk' and value='lib' } and trashed=false");
+  return drJson(DAPI + '?q=' + q + '&fields=files(id)&orderBy=modifiedTime%20desc&spaces=drive').then(function(d){
+    var f = d.files && d.files[0];
+    if (!f) return {id:null, data:null};
+    return drFetch(DAPI + '/' + f.id + '?alt=media').then(function(r){ return r.json(); }).then(function(data){ return {id:f.id, data:data}; });
+  });
+}
+function drMultipart(meta, blob){
+  var b = 'mk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  var bodyBlob = new Blob(['--' + b + '\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n', JSON.stringify(meta),
+    '\r\n--' + b + '\r\nContent-Type: ' + (blob.type || 'application/octet-stream') + '\r\n\r\n', blob, '\r\n--' + b + '--']);
+  return drJson(DUP + '?uploadType=multipart&fields=id', { method:'POST', headers:{'Content-Type':'multipart/related; boundary=' + b}, body:bodyBlob });
+}
+function drUpload(meta, blob){      /* small files in one request; big ones (WAV) through an upload session */
+  if (blob.size <= 4 * 1024 * 1024) return drMultipart(meta, blob);
+  return drFetch(DUP + '?uploadType=resumable&fields=id', { method:'POST',
+    headers:{'Content-Type':'application/json; charset=UTF-8', 'X-Upload-Content-Type':blob.type || 'application/octet-stream'}, body:JSON.stringify(meta) })
+    .then(function(r){
+      var loc = r.headers.get('Location');
+      if (!loc) return drMultipart(meta, blob);
+      return drFetch(loc, {method:'PUT', body:blob}).then(function(r2){ return r2.json(); });
+    });
+}
+function drLibPut(folder, id, data){
+  var text = JSON.stringify(data);
+  if (id) return drFetch(DUP + '/' + id + '?uploadType=media', { method:'PATCH', headers:{'Content-Type':'application/json'}, body:text });
+  return drMultipart({ name:'library.json', parents:[folder], mimeType:'application/json', appProperties:{mk:'lib'} }, new Blob([text], {type:'application/json'}));
+}
+function drTrash(fileId){           /* only on a deliberate delete or replace; the file goes to Drive's bin, not gone for good */
+  if (!drTokenOk()) return;
+  drFetch(DAPI + '/' + fileId, { method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({trashed:true}) }).catch(function(){});
+}
+function drLines(arr){
+  return (Array.isArray(arr) ? arr : []).filter(function(l){ return l && (l.k === 'l' || l.k === 's') && typeof l.x === 'string'; })
+    .map(function(l){ return l.k === 's' ? (Number(l.gap) > 0 ? {k:'s', x:l.x, gap:Number(l.gap)} : {k:'s', x:l.x}) : {k:'l', x:l.x, t:typeof l.t === 'number' ? l.t : null}; });
+}
+function drClean(x){                /* whatever comes back from Drive is data, never trusted structure */
+  if (!x || typeof x.id !== 'string' || !/^[A-Za-z0-9_-]{1,60}$/.test(x.id) || typeof x.title !== 'string') return null;
+  var o = { id:x.id, title:x.title.slice(0, 200), artist:String(x.artist || '').slice(0, 200), file:String(x.file || '').slice(0, 300),
+            lines:drLines(x.lines), order:Number(x.order) || 0, offset:Number(x.offset) || 0, updatedAt:Number(x.updatedAt) || 0 };
+  if (Number(x.dur) > 0) o.dur = Number(x.dur);
+  var tr = Math.round(Number(x.tr)); if (tr && tr >= -6 && tr <= 6) o.tr = tr;
+  if (typeof x.dfile === 'string' && /^[A-Za-z0-9_-]{10,120}$/.test(x.dfile)) {
+    o.dfile = x.dfile; o.mime = /^audio\/[\w.+-]+$/.test(x.mime || '') ? x.mime : 'audio/mpeg';
+    if (Number(x.dsize) > 0) o.dsize = Number(x.dsize);
+  }
+  return o;
+}
+function drCleanGig(x){
+  if (!x || typeof x.id !== 'string' || !/^[A-Za-z0-9_-]{1,60}$/.test(x.id)) return null;
+  return { id:x.id, name:String(x.name || '').slice(0, 120), at:Number(x.at) || 0, updatedAt:Number(x.updatedAt) || 0,
+           songs:(Array.isArray(x.songs) ? x.songs : []).filter(function(i){ return typeof i === 'string'; }) };
+}
+function drSnap(){
+  return { app:'marina-karaoke', v:2, at:new Date().toISOString(),
+    songs:S.songs.map(function(x){ var o = body(x); o.id = x.id; delete o.asset; delete o.parts; delete o.example; if (!x.dfile) delete o.mime; return o; }),
+    gigs:G.list.map(function(g){ return { id:g.id, name:g.name || '', songs:g.songs || [], at:g.at || 0, updatedAt:g.updatedAt || 0 }; }),
+    dead:deadMap() };
+}
+function drSig(d){
+  var a = (d.songs || []).map(function(x){ return x.id + ':' + (x.updatedAt || 0) + ':' + (x.dfile || ''); }).sort();
+  var b = (d.gigs || []).map(function(g){ return g.id + ':' + (g.updatedAt || 0); }).sort();
+  var c = Object.keys(d.dead || {}).sort().map(function(k){ return k + ':' + d.dead[k]; });
+  return a.join('|') + '#' + b.join('|') + '#' + c.join('|');
+}
+function drMerge(remote){
+  var dead = deadMap(), k;
+  if (remote) {
+    var rd = (remote.dead && typeof remote.dead === 'object') ? remote.dead : {};
+    for (k in rd) if (typeof rd[k] === 'number' && !(dead[k] >= rd[k])) dead[k] = rd[k];
+    (remote.songs || []).forEach(function(x){
+      var s = drClean(x); if (!s) return;
+      var cur = byId(s.id);
+      if (!cur) { S.songs.push(s); return; }
+      if (s.updatedAt > (cur.updatedAt || 0)) {
+        if (!s.dfile && cur.dfile) { s.dfile = cur.dfile; s.mime = cur.mime; s.dsize = cur.dsize; }
+        S.songs[S.songs.indexOf(cur)] = s;
+      } else if (!cur.dfile && s.dfile) { cur.dfile = s.dfile; cur.mime = s.mime; cur.dsize = s.dsize; }
+    });
+    (remote.gigs || []).forEach(function(x){
+      var g = drCleanGig(x); if (!g) return;
+      var cg = gigById(g.id);
+      if (!cg) G.list.push(g); else if (g.updatedAt > (cg.updatedAt || 0)) G.list[G.list.indexOf(cg)] = g;
+    });
+  }
+  S.songs = S.songs.filter(function(s){                      /* deleted on another device after its last edit here */
+    if (dead[s.id] >= (s.updatedAt || 0)) { audioDel(s.id); audMark(s.id, null); return false; }
+    return true;
+  });
+  G.list = G.list.filter(function(g){ return !(dead['g:' + g.id] >= (g.updatedAt || 0)); });
+  if (G.cur && !gigById(G.cur)) { G.cur = null; G.pick = false; lsSet(KEY_GC, ''); }
+  lsSet(KEY_DEAD, JSON.stringify(dead));
+  cacheSave(); gigsSave();
+}
+function drDown(s){
+  var fid = s.dfile, id = s.id;
+  return drFetch(DAPI + '/' + fid + '?alt=media').then(function(r){ return r.blob(); }).then(function(b){
+    if (!b.size) throw new Error('empty');
+    return audioPut(id, new Blob([b], {type:s.mime || b.type || 'audio/mpeg'})).then(function(){ audMark(id, fid); });
+  }, function(e){
+    if (e && e.status === 404) {                             /* the file was removed from Drive by hand */
+      var cur = byId(id); if (cur && cur.dfile === fid) { delete cur.dfile; delete cur.dsize; cur.updatedAt = Date.now(); cacheSave(); }
+    }
+    throw e;
+  });
+}
+function drUp(s, folder){
+  var id = s.id;
+  return audioGet(id).then(function(blob){
+    if (!blob) return;
+    var name = s.file || ((s.title || 'song') + '.mp3');
+    return drUpload({ name:name, parents:[folder], appProperties:{mk:'audio', song:id} }, blob).then(function(f){
+      var cur = byId(id); if (!cur || !f || !f.id) return;
+      cur.dfile = f.id; cur.mime = blob.type || 'audio/mpeg'; cur.dsize = blob.size; cur.updatedAt = Date.now();
+      audMark(id, f.id); cacheSave();
+    });
+  });
+}
+function drAudio(folder){
+  var m = audMap(), jobs = [];
+  S.songs.forEach(function(s){
+    var has = AUD.has(s.id);
+    if (s.dfile) { if (has && !m[s.id]) audMark(s.id, s.dfile); else if (!has || m[s.id] !== s.dfile) jobs.push({k:'d', id:s.id}); }
+    else if (has) jobs.push({k:'u', id:s.id});
+  });
+  DR.total = jobs.length; DR.done = 0; DR.failed = 0;
+  var i = 0;
+  return new Promise(function(res, rej){
+    (function next(){
+      if (i >= jobs.length) { res(); return; }
+      if (view === 'stage' || view === 'sync') { setTimeout(next, 2500); return; }      /* never compete with the music */
+      var j = jobs[i++], s = byId(j.id), p = Promise.resolve();
+      if (s && (j.k === 'u' ? !s.dfile : !!s.dfile)) {
+        DR.msg = (j.k === 'd' ? 'بينزّل «' : 'بيرفع «') + (s.title || '') + '» · ' + (DR.done + 1) + ' من ' + DR.total; drvLine();
+        p = j.k === 'd' ? drDown(s) : drUp(s, folder);
+      }
+      p.then(function(){ DR.done++; renderLib(); next(); }, function(e){
+        if (e && e.auth) { rej(e); return; }
+        DR.failed++; DR.done++; next();
+      });
+    })();
+  });
+}
+function driveSync(){
+  if (!S.drive || !drConfigured()) return;
+  if (!drTokenOk()) { drvLine(); return; }
+  if (DR.busy) { DR.again = true; return; }
+  DR.busy = true; DR.err = ''; DR.msg = 'بيزامن مع Google Drive…'; drvLine();
+  var folder = null, libId = null;
+  var push = function(){
+    var snap = drSnap(), sig = drSig(snap);
+    if (sig === DR.sig) return null;
+    return drLibPut(folder, libId, snap).then(function(r){
+      DR.sig = sig;
+      if (!libId && r && r.id) libId = r.id;
+    });
+  };
+  drFolder().then(function(f){ folder = f; return drLibGet(f); }).then(function(lib){
+    libId = lib.id; DR.sig = lib.data ? drSig(lib.data) : null;
+    drMerge(lib.data); renderLib();
+    return push();                                           /* names, lyrics and timing first; music after */
+  }).then(function(){ return drAudio(folder); }).then(function(){ return push(); }).then(function(){
+    DR.last = Date.now(); lsSet(KEY_LAST, String(DR.last));
+    DR.err = DR.failed ? 'some' : '';
+  }, function(e){
+    DR.err = (e && e.auth) ? 'auth' : (navigator.onLine === false ? 'offline' : 'fail');
+  }).then(function(){
+    DR.busy = false; DR.msg = ''; renderLib();
+    if (DR.again) { DR.again = false; driveKick(1500); }
+  });
+}
+function driveKick(ms){
+  if (!S.drive) return;
+  clearTimeout(DR.timer);
+  DR.timer = setTimeout(function(){ if (drTokenOk() && navigator.onLine !== false) driveSync(); else drvLine(); }, ms || 3000);
+}
+function drvLine(){
+  var box = $('drv'); if (!S.drive) { box.hidden = true; return; }
+  var t = '', btn = $('drv-go'), show = true, label = 'زامن دلوقتي';
+  if (!drConfigured()) { t = 'المزامنة لسه ماتظبطتش: ناقص رقم العميل بتاع Google في ملف config.js. البرنامج شغال على الجهاز ده عادي.'; show = false; }
+  else if (DR.busy) { t = DR.msg || 'بيزامن مع Google Drive…'; show = false; }
+  else if (navigator.onLine === false) { t = 'مفيش نت دلوقتي: شغال من الجهاز، والمزامنة هتكمّل لما النت يرجع.'; show = false; }
+  else if (!drTokenOk()) { t = DR.last ? 'عشان تجيب الجديد وتبعت تعديلاتك، دوس زامن.' : 'اربط البرنامج بـ Google Drive عشان الأغاني والكلمات تتزامن بين أجهزتك.'; label = 'زامن مع Google Drive'; }
+  else if (DR.err === 'fail') t = 'المزامنة ماكملتش. جرّب تاني.';
+  else if (DR.err === 'some') t = DR.failed + ' ملف موسيقى ماتزامنش. جرّب تاني.';
+  else if (DR.last) t = 'متزامن مع Google Drive · آخر مرة ' + new Date(DR.last).toLocaleTimeString('ar-EG', {hour:'numeric', minute:'2-digit'});
+  else t = 'جاهز للمزامنة.';
+  $('drv-t').textContent = t; btn.hidden = !show; btn.textContent = label;
+  $('drv-install').hidden = !DR.install;
+  box.hidden = false;
+}
+$('drv-go').addEventListener('click', function(){
+  if (drTokenOk()) { driveSync(); return; }
+  drAuth().then(driveSync, function(e){
+    toast(e && e.message === 'offline' ? 'مش قادر أوصل لـ Google دلوقتي، اتأكد من النت' : 'الدخول على Google ماكملش', 5000);
+    drvLine();
+  });
+});
+$('drv-install').addEventListener('click', function(){
+  var ev = DR.install; if (!ev) return;
+  DR.install = null; drvLine();
+  try { ev.prompt(); } catch (e) {}
+});
+function driveBoot(){
+  if (!S.drive) return;
+  try { var o = JSON.parse(lsGet(KEY_TOK) || 'null'); if (o && o.t && o.e > Date.now()) { DR.tok = o.t; DR.exp = o.e; } } catch (e) {}
+  DR.last = Number(lsGet(KEY_LAST)) || 0;
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); DR.install = e; drvLine(); });
+  window.addEventListener('online', function(){ driveKick(1500); });
+  window.addEventListener('offline', drvLine);
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); } catch (e) {}
+  try { if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function(){}); } catch (e) {}
+  drvLine();
+  if (drTokenOk()) driveSync();                              /* opened again within the hour: sync with no tap */
+}
+
+/* ---------- gigs: a separate playlist per gig, each with its own order ---------- */
+var KEY_G = 'saltana.gigs.v1', KEY_GC = 'saltana.gig';
+var G = { list:[], cur:null, pick:false, delArmed:0 };
+function gigsLoad(){ try { var v = JSON.parse(lsGet(KEY_G) || '[]'); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+function gigsSave(){ lsSet(KEY_G, JSON.stringify(G.list)); }
+function gigById(id){ for (var i = 0; i < G.list.length; i++) if (G.list[i].id === id) return G.list[i]; return null; }
+function curGig(){ return G.cur ? gigById(G.cur) : null; }
+function gigsSorted(){ return G.list.slice().sort(function(a, b){ return (a.at || 0) - (b.at || 0); }); }
+function listNow(){                 /* what the setlist and the stage walk through right now */
+  var g = curGig();
+  return g ? g.songs.map(byId).filter(Boolean) : sorted();
+}
+function saveGig(g, quiet){
+  g.updatedAt = Date.now();
+  var i = G.list.findIndex(function(x){ return x.id === g.id; });
+  if (i < 0) G.list.push(g); else G.list[i] = g;
+  if (!S.db) { gigsSave(); renderLib(); if (S.drive) driveKick(5000); return Promise.resolve(); }
+  gigsSave(); renderLib();
+  var data = { name:g.name || '', songs:g.songs || [], at:g.at || g.updatedAt, updatedAt:g.updatedAt };
+  return chain('gig-' + g.id, function(){ return S.db.doc('gigs/' + g.id).set(data); }).then(function(){
+    var cur = gigById(g.id); if (cur && cur.local) { delete cur.local; gigsSave(); }
+  }).catch(function(){
+    var cur = gigById(g.id); if (cur) { cur.local = true; gigsSave(); }
+    if (!quiet) toast('الحفلة اتحفظت على الجهاز ده بس، مش قادر أوصل للحساب');
+  });
+}
+function deleteGig(id){
+  G.list = G.list.filter(function(x){ return x.id !== id; });
+  if (G.cur === id) { G.cur = null; G.pick = false; lsSet(KEY_GC, ''); }
+  gigsSave(); renderLib();
+  if (S.drive) { deadAdd('g:' + id); driveKick(3000); }
+  if (S.db) chain('gig-' + id, function(){ return S.db.doc('gigs/' + id).delete(); }).catch(function(){ toast('الحفلة ماتمسحتش من الحساب، جرّب تاني'); });
+}
+function gigDelReset(){ clearTimeout(G.delArmed); G.delArmed = 0; $('gig-del').textContent = 'امسح الحفلة'; }
+function openGig(id){
+  G.cur = id || null; G.pick = false; lsSet(KEY_GC, id || '');
+  gigDelReset(); renderLib(); window.scrollTo(0, 0);
+}
+function newGig(){
+  var g = { id:newId(), name:'حفلة جديدة', songs:[], at:Date.now() };
+  G.cur = g.id; G.pick = true; lsSet(KEY_GC, g.id);
+  gigDelReset(); saveGig(g, true);
+  var inp = $('gig-name'); inp.value = g.name; inp.focus(); inp.select();
+}
+function toggleInGig(songId){
+  var g = curGig(); if (!g) return;
+  var copy = JSON.parse(JSON.stringify(g)), i = copy.songs.indexOf(songId);
+  if (i >= 0) copy.songs.splice(i, 1); else copy.songs.push(songId);
+  saveGig(copy);
+}
+function renderGigs(){
+  var nav = $('gigs'), g = curGig();
+  nav.textContent = '';
+  nav.appendChild(h('button', {class:'gig' + (g ? '' : ' on'), type:'button', text:'كل الأغاني', onclick:function(){ openGig(null); }}));
+  gigsSorted().forEach(function(x){
+    nav.appendChild(h('button', {class:'gig' + (g && g.id === x.id ? ' on' : ''), type:'button', text:x.name || 'حفلة بدون اسم',
+      onclick:function(){ openGig(x.id); }}));
+  });
+  nav.appendChild(h('button', {class:'gig add', type:'button', text:'+ حفلة جديدة', onclick:newGig}));
+  $('gigbar').hidden = !g;
+  if (g) {
+    var inp = $('gig-name');
+    if (document.activeElement !== inp) inp.value = g.name || '';
+    $('gig-pick').textContent = G.pick ? 'تم' : 'اختار الأغاني';
+  }
+}
+function pickRow(s, g){
+  var on = g.songs.indexOf(s.id) >= 0;
+  var meta = h('span', {class:'meta'}, h('span', {class:'t', text:s.title || 'أغنية بدون اسم'}));
+  if (s.artist) meta.appendChild(h('span', {class:'sub', text:s.artist, dir:'auto'}));
+  return h('li', {class:'row' + (on ? ' in' : '')},
+    h('button', {class:'row-main', type:'button', 'aria-pressed':on ? 'true' : 'false', onclick:function(){ toggleInGig(s.id); }},
+      h('span', {class:'tick', icon:'check'}), meta));
+}
+$('gig-name').addEventListener('change', function(){
+  var g = curGig(); if (!g) return;
+  var name = this.value.trim() || 'حفلة بدون اسم';
+  if (name === g.name) return;
+  var copy = JSON.parse(JSON.stringify(g)); copy.name = name; saveGig(copy);
+});
+$('gig-pick').addEventListener('click', function(){ G.pick = !G.pick; renderLib(); });
+$('gig-del').addEventListener('click', function(){
+  var b = this, g = curGig(); if (!g) return;
+  if (!G.delArmed) {
+    b.textContent = 'متأكد؟ دوس تاني (الأغاني نفسها مش هتتمسح)';
+    G.delArmed = setTimeout(gigDelReset, 3500);
+    return;
+  }
+  gigDelReset(); deleteGig(g.id); toast('الحفلة اتمسحت');
+});
+
+/* ---------- views ---------- */
+var view = 'lib', raf = 0, wl = null;
+function show(v){
+  view = v;
+  ['lib','edit','sync','stage'].forEach(function(n){ $('v-' + n).hidden = (n !== v); });
+  cancelAnimationFrame(raf);
+  if (v === 'lib' || v === 'edit') { wake(false); window.scrollTo(0, 0); }
+  else { wake(true); loop(); }
+}
+function wake(on){
+  try {
+    if (on) {
+      if (navigator.wakeLock && !wl) navigator.wakeLock.request('screen').then(function(l){
+        wl = l; l.addEventListener('release', function(){ if (wl === l) wl = null; });
+      }).catch(function(){});
+    } else if (wl) { wl.release().catch(function(){}); wl = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', function(){
+  if (!document.hidden && (view === 'stage' || view === 'sync')) wake(true);
+});
+function loop(){
+  cancelAnimationFrame(raf);
+  var f = function(){
+    if (view === 'stage') tickStage(); else if (view === 'sync') tickSync(); else return;
+    raf = requestAnimationFrame(f);
+  };
+  raf = requestAnimationFrame(f);
+}
+
+/* ---------- setlist ---------- */
+function renderLib(){
+  var list = $('list'), g = curGig(), picking = !!(g && G.pick);
+  var songs = picking ? sorted() : listNow(), total = 0, known = 0, inGig = 0;
+  renderGigs();
+  list.textContent = '';
+  songs.forEach(function(s, i){
+    if (picking) { if (g.songs.indexOf(s.id) >= 0) inGig++; list.appendChild(pickRow(s, g)); return; }
+    if (s.dur) { total += s.dur; known++; }
+    list.appendChild(row(s, i, songs));
+  });
+  $('empty').hidden = songs.length > 0;
+  if (!songs.length) {
+    if (!S.ready) { $('empty-t').textContent = 'بجيب الأغاني المحفوظة…'; $('empty-d').textContent = ''; }
+    else if (g) {
+      $('empty-t').textContent = 'الحفلة دي لسه فاضية';
+      $('empty-d').textContent = 'دوس «اختار الأغاني» وعلّم على اللي هتتغنى في الحفلة دي، وبعدها رتّبهم بالأسهم.';
+    } else {
+      $('empty-t').textContent = 'القائمة لسه فاضية';
+      $('empty-d').textContent = 'دوس «ضيف ملفات موسيقى» واختار كل الملفات مرة واحدة، وكل ملف هيبقى أغنية. بعدها الصق كلمات كل أغنية ودوس مرة مع بداية كل سطر عشان الكلمات تمشي مع الموسيقى.';
+    }
+  }
+  $('lib-sum').textContent = picking ? 'علّم على أغاني الحفلة · متعلّم ' + inGig + ' من ' + songs.length
+    : songs.length ? countLabel(songs.length) + (known ? ' · ' + fmt(total) + ' موسيقى' : '') + (g ? ' · بترتيب الحفلة' : ' · بترتيب الغنا')
+    : (g ? 'قائمة الحفلة' : 'قائمة الأغاني بترتيب الغنا');
+  var note = $('lib-note');
+  var nt = S.slow ? 'مش قادر أوصل للأغاني المحفوظة على الحساب دلوقتي. اللي ظاهر هو نسخة الجهاز ده وممكن تكون قديمة.'
+    : (S.off === 'file' && !window.SALTANA_SEED && !S.drive) ? 'النسخة دي مفتوحة من ملف متنزّل مش من Claude، فمش واصلة لحسابك: أسماء الأغاني والكلمات والموسيقى المحفوظة مش هتظهر ومفيش مزامنة. افتح البرنامج من الكارت اللي في محادثة Claude.'
+    : S.off === 'nodb' ? 'البرنامج مش واصل لحسابك بطريقة الفتح دي، فأسماء الأغاني والكلمات والموسيقى المحفوظة مش هتظهر ومفيش مزامنة. افتحه من الكارت اللي في محادثة Claude وإنت مسجّل دخول.'
+    : '';
+  note.hidden = !nt;
+  note.textContent = nt;
+  $('lib-foot').textContent = !S.ready ? ''
+    : S.cloud ? 'الأغاني والكلمات والتوقيت والموسيقى محفوظين على حسابك، وبينزلوا لوحدهم على أي جهاز تفتح منه.'
+    : (S.off === 'file' && window.SALTANA_SEED) ? 'النسخة دي شغالة من الجهاز ده لوحدها، من غير Claude ومن غير مزامنة: الأسماء والكلمات والتوقيت والموسيقى محفوظين في المتصفح ده بس. خد نسخة احتياطية بعد ما تخلّص كلمات ومزامنة أي أغنية.'
+    : S.drive ? 'كل حاجة محفوظة على الجهاز ده وبتشتغل من غير نت. المزامنة بتنسخها لفولدر البرنامج على Google Drive بتاعك وتجيب أي جديد من باقي الأجهزة.'
+    : 'الأغاني محفوظة على الجهاز ده بس.';
+  $('lib-backup').hidden = S.off !== 'file';
+  drvLine();
+  syncLine();
+}
+function row(s, i, songs){
+  var lyr = prep(s), chips = h('span', {class:'chips'});
+  if (s.example) chips.appendChild(h('span', {class:'chip ex', text:'مثال'}));
+  if (!lyr.length) chips.appendChild(h('span', {class:'chip hot', text:'من غير كلمات'}));
+  else if (isSynced(lyr)) chips.appendChild(h('span', {class:'chip ok', text:'الكلمات متزامنة'}));
+  else chips.appendChild(h('span', {class:'chip hot', text:'محتاجة مزامنة'}));
+  if (!AUD.has(s.id)) chips.appendChild(h('span', {class:'chip' + ((s.asset || s.dfile) ? '' : ' hot'), text:s.dfile ? 'الموسيقى هتنزل من Drive' : s.asset ? 'الموسيقى بتنزل من الحساب' : 'ملف الموسيقى ناقص'}));
+  else if ((S.cloud && !s.asset) || (S.drive && !s.dfile)) chips.appendChild(h('span', {class:'chip', text:'على الجهاز ده بس'}));
+  var sub = [s.artist, s.dur ? fmt(s.dur) : ''].filter(Boolean).join(' · ');
+  var meta = h('span', {class:'meta'}, h('span', {class:'t', text:s.title || 'أغنية بدون اسم'}));
+  if (sub) meta.appendChild(h('span', {class:'sub', text:sub, dir:'auto'}));
+  meta.appendChild(chips);
+  var name = s.title || 'الأغنية';
+  return h('li', {class:'row'},
+    h('button', {class:'row-main', type:'button', onclick:function(){ openStage(s.id); }},
+      h('span', {class:'num', text:String(i + 1)}), meta),
+    h('div', {class:'row-act'},
+      h('button', {class:'ib', type:'button', icon:'up', 'aria-label':'قدّم ' + name, disabled:i === 0,
+        onclick:function(){ move(songs, i, -1); }}),
+      h('button', {class:'ib', type:'button', icon:'down', 'aria-label':'أخّر ' + name, disabled:i === songs.length - 1,
+        onclick:function(){ move(songs, i, 1); }}),
+      h('button', {class:'ib ed', type:'button', icon:'edit', 'aria-label':'تعديل ' + name,
+        onclick:function(){ openEdit(s.id); }})));
+}
+function move(songs, i, d){
+  var j = i + d; if (j < 0 || j >= songs.length) return;
+  var g = curGig();
+  if (g) {                          /* inside a gig the arrows reorder that gig only */
+    var ids = songs.map(function(x){ return x.id; }), t0 = ids[i]; ids[i] = ids[j]; ids[j] = t0;
+    var copy = JSON.parse(JSON.stringify(g)); copy.songs = ids; saveGig(copy);
+    return;
+  }
+  var distinct = new Set(songs.map(function(s){ return s.order; })).size === songs.length;
+  if (!distinct) {
+    var arr = songs.slice(), t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    arr.forEach(function(s, n){ if (s.order !== n + 1) { s.order = n + 1; saveSong(s, true); } });
+  } else {
+    var a = songs[i], b = songs[j], o = a.order; a.order = b.order; b.order = o;
+    saveSong(a, true); saveSong(b, true);
+  }
+}
+
+/* ---------- editor ---------- */
+var ED = { id:null, file:null, delArmed:0 };
+function openEdit(id){
+  var s = id ? byId(id) : null;
+  ED.id = s ? s.id : null; ED.file = null;
+  $('ed-title').textContent = s ? 'تعديل الأغنية' : 'أغنية جديدة';
+  $('f-title').value = s ? (s.title || '') : '';
+  $('f-artist').value = s ? (s.artist || '') : '';
+  $('f-lyrics').value = s ? lyricsText(s.lines) : '';
+  $('f-audio').value = '';
+  $('f-audio-name').textContent = (s && AUD.has(s.id)) ? 'الموسيقى موجودة على الجهاز ده' : 'لسه مفيش ملف على الجهاز ده';
+  var del = $('ed-del'); del.hidden = !s; del.textContent = 'امسح الأغنية'; clearTimeout(ED.delArmed); ED.delArmed = 0;
+  updateSearch();
+  A.pause();
+  show('edit');
+}
+function saveEdit(thenSync){
+  var s = ED.id ? byId(ED.id) : null;
+  var song = s ? JSON.parse(JSON.stringify(s)) : { id:newId(), offset:0,
+    order: S.songs.reduce(function(m, x){ return Math.max(m, x.order || 0); }, 0) + 1 };
+  var title = $('f-title').value.trim();
+  if (!title && ED.file) title = ED.file.name.replace(/\.[^.]+$/, '');
+  song.title = title || 'أغنية بدون اسم';
+  song.artist = $('f-artist').value.trim();
+  song.lines = parseLyrics($('f-lyrics').value, s ? s.lines : null);
+  delete song.example;
+  var file = ED.file, p = Promise.resolve();
+  if (file) { delete song.dur; if (!song.file) song.file = file.name; p = audioPut(song.id, file); }
+  p.then(function(){
+    saveSong(song);
+    if (file) localReplaced(song.id);
+    if (thenSync === 'auto') { autoSync(song.id); return; }
+    if (thenSync) {
+      if (!prep(song).length) { toast('اكتب الكلمات الأول عشان نزامنها'); show('lib'); return; }
+      openSync(song.id);
+    } else { toast('اتحفظت'); show('lib'); }
+  });
+}
+function norm(x){
+  return String(x || '').toLowerCase().replace(/[ً-ْـ]/g, '').replace(/[أإآ]/g, 'ا')
+    .replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
+}
+function cleanStr(n){
+  return String(n || '').replace(/\.(mp3|m4a|wav|ogg|oga|aac|flac|opus|wma|mp4|webm)$/i, '').replace(/\s*\(\d+\)\s*$/, '')
+    .replace(/[_]+/g, ' ').replace(/^\s*\d{1,3}\s*[-.)]\s*/, '').replace(/\s+/g, ' ').trim();
+}
+function cleanName(file){ return cleanStr(file.name); }
+function isAudio(f){
+  return /^audio\//.test(f.type || '') || /\.(mp3|m4a|wav|ogg|oga|aac|flac|opus|wma)$/i.test(f.name || '');
+}
+/* Safe to run on the whole folder every time: files already here are skipped, changed ones replaced, new ones added. */
+function importFiles(files){
+  var list = Array.prototype.slice.call(files || []).filter(isAudio), made = 0, linked = 0, same = 0, fresh = 0;
+  if (!list.length) { toast('مفيش ملفات موسيقى في اللي اخترته'); return; }
+  var order = S.songs.reduce(function(m, x){ return Math.max(m, x.order || 0); }, 0);
+  var p = Promise.resolve(), used = {};
+  list.forEach(function(f){
+    p = p.then(function(){
+      var name = cleanName(f) || 'أغنية بدون اسم', key = norm(name), hit = null;
+      /* two files with the same name go to two different songs, in list order */
+      sorted().forEach(function(x){ if (!hit && key && !used[x.id] && x.file && norm(cleanStr(x.file)) === key) hit = x; });
+      if (!hit) sorted().forEach(function(x){ if (!hit && key && !used[x.id] && norm(x.title) === key) hit = x; });
+      if (hit) {
+        used[hit.id] = true;
+        if (!AUD.has(hit.id)) {
+          linked++;
+          return audioPut(hit.id, f).then(function(){ if (hit.asset || hit.dfile) audMark(hit.id, hit.dfile || hit.asset); });
+        }
+        return audioGet(hit.id).then(function(old){
+          if (old && old.size === f.size) { same++; return; }
+          fresh++;
+          return audioPut(hit.id, f).then(function(){ localReplaced(hit.id); });
+        });
+      }
+      var song = { id:newId(), title:name, file:f.name, artist:'', lines:[], offset:0, order:++order };
+      used[song.id] = true; made++;
+      return audioPut(song.id, f).then(function(){ return saveSong(song, true); });
+    });
+  });
+  p.then(function(){
+    renderLib(); kick(); if (S.drive) driveKick(1500);
+    var parts = [];
+    if (linked) parts.push(linked + ' ملف راح لأغنيته');
+    if (made) parts.push(countLabel(made) + ' جديدة');
+    if (fresh) parts.push(fresh + ' اتحدّث');
+    if (same) parts.push(same + ' موجود قبل كده');
+    toast(parts.join(' · '));
+  });
+}
+$('lib-files').addEventListener('change', function(){ var fs = this.files; importFiles(fs); this.value = ''; });
+$('lib-dir').addEventListener('change', function(){ var fs = this.files; importFiles(fs); this.value = ''; });
+if (!('webkitdirectory' in document.createElement('input'))) $('lib-dir-l').hidden = true;
+function updateSearch(){
+  var q = ($('f-title').value.trim() + ' ' + $('f-artist').value.split('·')[0].replace(/[؟?]/g, '').trim()).trim(), a = $('f-search');
+  a.hidden = !q;
+  a.href = 'https://www.google.com/search?q=' + encodeURIComponent('كلمات أغنية ' + q);
+}
+$('f-title').addEventListener('input', updateSearch);
+$('f-artist').addEventListener('input', updateSearch);
+$('btn-new').addEventListener('click', function(){ openEdit(null); });
+$('ed-back').addEventListener('click', function(){ show('lib'); });
+$('ed-form').addEventListener('submit', function(e){ e.preventDefault(); saveEdit(true); });
+$('ed-save').addEventListener('click', function(){ saveEdit(false); });
+function autoSync(id){
+  var song = byId(id); if (!song) return;
+  ED.id = id; ED.file = null;
+  if (!prep(song).length) { toast('اكتب الكلمات الأول'); return; }
+  toast('بحسب توقيت تقريبي…');
+  ensureAudio(id).then(function(blob){
+    if (!blob) { toast('ضيف ملف الموسيقى الأول عشان أعرف طول الأغنية', 5000); return; }
+    return measure(blob).then(function(d){
+      var cur = byId(id); if (!cur) return;
+      var dur = d > 5 ? d : (cur.dur || 0);
+      if (!(dur > 5)) { toast('مش قادر أعرف طول الأغنية من الملف ده', 5000); return; }
+      var copy = JSON.parse(JSON.stringify(cur)), avg = autoTime(copy, dur);
+      copy.dur = Math.round(dur);
+      saveSong(copy);
+      openStage(id);
+      toast('التوقيت اتوزّع بالتقريب: السطر بياخد حوالي ' + avg.toFixed(1) + ' ثانية.' +
+        (avg > 11 ? ' ده كتير، غالبًا ناقص تكرار أو فواصل موسيقى.' : avg < 2 ? ' ده قليل، غالبًا في سطور زيادة.' : '') +
+        ' ظبّط من ⋯', 8000);
+    });
+  });
+}
+var autoArmed = 0;
+$('ed-auto').addEventListener('click', function(){
+  var b = this, cur = ED.id ? byId(ED.id) : null;
+  if (cur && isSynced(prep(cur)) && !autoArmed) {      /* never wipe hand-made timing on one tap */
+    b.textContent = 'هيمسح التوقيت الحالي، دوس تاني للتأكيد';
+    autoArmed = setTimeout(function(){ autoArmed = 0; b.textContent = 'توزيع تقريبي للتوقيت'; }, 3500);
+    return;
+  }
+  clearTimeout(autoArmed); autoArmed = 0; b.textContent = 'توزيع تقريبي للتوقيت';
+  saveEdit('auto');
+});
+$('f-audio').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if (!f) return;
+  ED.file = f;
+  $('f-audio-name').textContent = f.name;
+  if (!$('f-title').value.trim()) { $('f-title').value = cleanName(f); updateSearch(); }
+});
+$('ed-del').addEventListener('click', function(){
+  var b = this;
+  if (!ED.delArmed) {
+    b.textContent = 'متأكد؟ دوس تاني للمسح';
+    ED.delArmed = setTimeout(function(){ ED.delArmed = 0; b.textContent = 'امسح الأغنية'; }, 3500);
+    return;
+  }
+  clearTimeout(ED.delArmed); ED.delArmed = 0;
+  if (ED.id) deleteSong(ED.id);
+  toast('اتمسحت'); show('lib');
+});
+
+/* ---------- sync: tap once at the start of every line ---------- */
+var SY = { id:null, lines:[], lyr:[], m:[], started:false, dirty:false, playing:null, rep:{k:0, n:-1, at:-1} };
+function openSync(id, from){
+  var song = byId(id); if (!song) return;
+  var lyr = prep(song);
+  if (!lyr.length) { toast('اكتب الكلمات الأول عشان نزامنها'); openEdit(id); return; }
+  SY.id = id; SY.lines = JSON.parse(JSON.stringify(song.lines || [])); SY.lyr = lyr; SY.started = false; SY.dirty = false; SY.playing = null;
+  syEd.on = false; $('sy-edit').hidden = true; $('sy-cur').hidden = false; SY.rep = {k:0, n:-1, at:-1};
+  SY.m = [];
+  var stop = typeof from === 'number' ? from : (isSynced(lyr) ? 0 : lyr.length);
+  for (var i = 0; i < stop && i < lyr.length && typeof lyr[i].t === 'number'; i++) SY.m.push(lyr[i].t);
+  $('sy-title').textContent = song.title || '';
+  A.pause(); A.onend = null;
+  show('sync');
+  renderSync();
+  ensureAudio(id).then(function(blob){
+    if (view !== 'sync' || SY.id !== id) return;
+    A.load(blob, 900);
+    if (!blob) toast('مفيش موسيقى على الجهاز ده، العدّاد هيمشي من غير صوت');
+    if (SY.m.length) A.seek(Math.max(0, SY.m[SY.m.length - 1] - 3));
+  });
+}
+function renderSync(){
+  var n = SY.m.length, L = SY.lyr, now = n ? L[n - 1] : L[0], nxt = n ? L[n] : L[1], done = L.length > 0 && n >= L.length;
+  $('sy-prog').textContent = n ? 'سطر ' + n + ' من ' + L.length : L.length + ' سطر · لسه ما بدأش';
+  $('sy-prev').textContent = n > 1 ? L[n - 2].x : '';
+  $('sy-cur').textContent = now ? now.x : '';
+  $('sy-cur').classList.toggle('idle', !n);
+  $('sy-hint').textContent = !n ? 'أول سطر · دوس مع أول كلمة فيه'
+    : done ? 'آخر سطر · لما يخلص دوس للحفظ'
+    : 'بيتغنى دلوقتي · دوس أول ما يخلص واللي بعده يبدأ';
+  $('sy-next').textContent = nxt ? 'الجاي: ' + nxt.x : (done ? '— خلصت الكلمات —' : '');
+  var sec = $('sy-sec');
+  sec.textContent = now && now.sec ? now.sec : '';
+  sec.classList.toggle('off', !(now && now.sec));
+  syncPad();
+}
+function syncPad(){
+  var t = $('sy-pad-t'), d = $('sy-pad-d'), n = SY.m.length;
+  if (SY.lyr.length && n >= SY.lyr.length) { t.textContent = 'خلصت السطور'; d.textContent = 'دوس هنا للحفظ، أو كرّر سطور لو الأغنية لسه مكمّلة'; }
+  else if (A.playing && !n) { t.textContent = 'الغنا بدأ'; d.textContent = 'دوس مع أول كلمة في الأغنية'; }
+  else if (A.playing) { t.textContent = 'السطر خلص'; d.textContent = 'دوس أول ما السطر اللي بعده يبدأ (أو المسطرة أو البيدال)'; }
+  else if (SY.started || n) { t.textContent = 'كمّل الموسيقى'; d.textContent = 'وبعدها دوس مع كل سطر جديد'; }
+  else { t.textContent = 'ابدأ الموسيقى'; d.textContent = 'وبعدها دوس مع أول كلمة، ومع بداية كل سطر جديد'; }
+  $('sy-toggle').textContent = A.playing ? 'وقّف شوية' : 'شغّل';
+}
+function tickSync(){
+  $('sy-time').textContent = fmt(A.time());
+  if (A.playing !== SY.playing) { SY.playing = A.playing; syncPad(); }
+  if (A.playing && A.mode !== 'el' && A.dur && A.time() >= A.dur) A.pause();
+}
+function pad(){
+  if (view !== 'sync') return;
+  if (syEd.on) { syEditEnd(); return; }
+  if (SY.m.length >= SY.lyr.length) { finishSync(true); return; }
+  if (!A.playing) { if (A.busy) { toast('بجهّز الموسيقى، ثانية واحدة'); return; } A.play(); SY.started = true; syncPad(); return; }
+  var t = Math.round(Math.max(0, A.time()) * 100) / 100;
+  SY.m.push(t); SY.dirty = true;
+  try { if (navigator.vibrate) navigator.vibrate(12); } catch (e) {}
+  renderSync();                     /* after the last line the pad turns into «save», so repeats can still be added */
+}
+function applyMarks(){
+  var song = byId(SY.id); if (!song) return null;
+  var copy = JSON.parse(JSON.stringify(song)), n = 0, last = SY.m.length ? SY.m[SY.m.length - 1] : -1;
+  copy.lines = JSON.parse(JSON.stringify(SY.lines));          /* carries the fixes made on this screen */
+  copy.lines.forEach(function(l){
+    if (l.k !== 'l') return;
+    if (n < SY.m.length) l.t = SY.m[n];
+    else l.t = (typeof l.t === 'number' && l.t > last) ? l.t : null;   /* later lines keep their old timing */
+    n++;
+  });
+  return copy;
+}
+function finishSync(done){
+  var copy = applyMarks(), id = SY.id;
+  A.pause();
+  if (copy) saveSong(copy);
+  if (done) { toast('المزامنة خلصت'); openStage(id); }
+  else { toast('اتحفظ اللي اتعمل، تقدر تكمّل بعدين'); show('lib'); }
+}
+
+/* fixes without leaving the sync screen: they act on the line whose turn it is (the big one) */
+var syEd = { on:false, isNew:false, idx:-1 };
+function syLine(n){ var k = -1, hit = -1; SY.lines.forEach(function(l, i){ if (l.k === 'l' && ++k === n) hit = i; }); return hit; }
+function syRefresh(keepRep){ if (!keepRep) SY.rep = {k:0, n:-1, at:-1}; SY.lyr = prep({lines:SY.lines}); SY.dirty = true; renderSync(); }
+function syEdit(isNew, which){                   /* which: 'next' edits the small line, otherwise the big one */
+  if (syEd.on) return;
+  var n = SY.m.length, i;
+  if (isNew) { i = syLine(n); if (i < 0) i = SY.lines.length; SY.lines.splice(i, 0, {k:'l', x:'', t:null}); }
+  else i = syLine(which === 'next' ? (n ? n : 1) : (n ? n - 1 : 0));
+  if (i < 0) return;
+  A.pause(); syncPad();
+  syEd.on = true; syEd.isNew = !!isNew; syEd.idx = i;
+  var inp = $('sy-edit');
+  inp.value = SY.lines[i].x; $('sy-cur').hidden = true; inp.hidden = false; inp.focus();
+  if (!isNew) inp.select();
+}
+function syEditEnd(){
+  if (!syEd.on) return;
+  syEd.on = false;
+  var inp = $('sy-edit'), v = inp.value.trim(), i = syEd.idx;
+  inp.hidden = true; $('sy-cur').hidden = false;
+  if (v) SY.lines[i].x = v;
+  else if (syEd.isNew) SY.lines.splice(i, 1);                 /* an empty new line is dropped; an old one stays as it was */
+  syRefresh();
+}
+$('sy-cur').addEventListener('click', function(){ syEdit(false); });
+$('sy-next').addEventListener('click', function(){ syEdit(false, 'next'); });
+$('sy-edit').addEventListener('blur', syEditEnd);
+$('sy-edit').addEventListener('keydown', function(e){
+  e.stopPropagation();                                         /* typing here must never tap the pad or start the music */
+  if (e.key === 'Enter') { e.preventDefault(); this.blur(); }
+});
+$('sy-new').addEventListener('click', function(){ syEdit(true); });
+$('sy-dup').addEventListener('click', function(){            /* the line being sung comes once more, right after itself */
+  var n = SY.m.length, i = syLine(n ? n - 1 : 0); if (i < 0) return;
+  var c = JSON.parse(JSON.stringify(SY.lines[i])); c.t = null;
+  SY.lines.splice(i + 1, 0, c); syRefresh(); toast('السطر ده هيتغنى مرة كمان بعد كده');
+});
+$('sy-del').addEventListener('click', function(){            /* the upcoming line is not in the song */
+  var n = SY.m.length, i = syLine(n ? n : 1);
+  if (i < 0) { toast('مفيش سطر جاي عشان يتمسح'); return; }
+  if (SY.lyr.length <= 1) { toast('ده آخر سطر، مش هينفع يتمسح'); return; }
+  SY.lines.splice(i, 1); syRefresh(); toast('السطر الجاي اتمسح');
+});
+/* repeat a whole passage: each press takes one more of the lines already sung and queues the block again from here */
+$('sy-rep').addEventListener('click', function(){
+  var n = SY.m.length;
+  if (!n) { toast('لسه مفيش سطور فاتت عشان تتكرر'); return; }
+  if (SY.rep.n === n && SY.rep.k > 0) SY.lines.splice(SY.rep.at, SY.rep.k);     /* take back the shorter block from the last press */
+  else SY.rep = {k:0, n:n, at:-1};
+  var k = Math.min(SY.rep.k + 1, n), at = syLine(n), src = [], j;
+  if (at < 0) at = SY.lines.length;
+  for (j = n - k; j < n; j++) { var c = JSON.parse(JSON.stringify(SY.lines[syLine(j)])); c.t = null; src.push(c); }
+  Array.prototype.splice.apply(SY.lines, [at, 0].concat(src));
+  SY.rep = {k:k, n:n, at:at};
+  syRefresh(true);
+  toast(k === 1 ? 'آخر سطر هيتكرر · دوس تاني عشان تاخد سطر كمان معاه'
+      : 'آخر ' + k + ' سطور هيتكرروا' + (k < n ? ' · دوس تاني عشان تزود سطر' : ''), 4500);
+});
+$('sy-back10').addEventListener('click', function(){            /* go back and redo the lines of the last 10 seconds */
+  var t = Math.max(0, A.time() - 10);
+  while (SY.m.length && SY.m[SY.m.length - 1] > t) SY.m.pop();
+  SY.dirty = true; A.seek(t); renderSync();
+});
+$('sy-pad').addEventListener('pointerdown', function(e){ e.preventDefault(); pad(); });
+/* One step back per press. If the music has moved on past the last tap, the first press only replays from that
+   tap so the line you are standing on can be tried again; a press right after a tap takes that tap back. */
+$('sy-undo').addEventListener('click', function(){
+  var n = SY.m.length, last = n ? SY.m[n - 1] : 0;
+  if (n && A.time() <= last + 2.5) { SY.m.pop(); SY.dirty = true; last = SY.m.length ? SY.m[SY.m.length - 1] : 0; }
+  A.seek(Math.max(0, last - 1));
+  renderSync();
+});
+var MUS = '♪ موسيقى ♪';
+$('sy-mus').addEventListener('click', function(){              /* a music break starts here */
+  var i = syLine(SY.m.length); if (i < 0) i = SY.lines.length;
+  SY.lines.splice(i, 0, {k:'l', x:MUS, t:null});
+  if (A.playing) { SY.m.push(Math.round(Math.max(0, A.time()) * 100) / 100); toast('اتسجلت موسيقى من اللحظة دي'); }
+  else toast('اتضاف سطر موسيقى، دوس عليه مع بداية الموسيقى');
+  syRefresh();
+});
+$('sy-toggle').addEventListener('click', function(){ A.toggle(); if (A.playing) SY.started = true; syncPad(); });
+$('sy-reset').addEventListener('click', function(){ SY.m = []; SY.dirty = true; SY.started = false; A.pause(); A.seek(0); renderSync(); });
+$('sy-save').addEventListener('click', function(){ finishSync(SY.m.length >= SY.lyr.length); });
+$('sy-back').addEventListener('click', function(){
+  A.pause();
+  if (SY.dirty) toast('خرجت من غير حفظ، التوقيت القديم زي ما هو');
+  show('lib');
+});
+
+/* ---------- stage: two lines, count-in, big controls ---------- */
+var ST = { id:null, lyr:[], synced:false, cur:0, fetching:false, tuning:'', key:'', playing:null, ended:false, durSaved:false, seeking:false, count:'', offT:0 };
+function song(){ return byId(ST.id); }
+function openStage(id){
+  var s = byId(id); if (!s) return;
+  A.pause();
+  ST.id = id; ST.lyr = prep(s); ST.synced = isSynced(ST.lyr);
+  ST.key = ''; ST.playing = null; ST.ended = false; ST.durSaved = false; ST.count = '';
+  A.onend = function(){ if (view === 'stage') { ST.ended = true; stageNote(); } };
+  A.load(null, clockDur());
+  show('stage');
+  stageStatic();
+  ST.fetching = !AUD.has(id) && !!s.asset; ST.tuning = ''; TR.job++; clearTimeout(TR.timer); TR.resume = false;
+  if (TR.pcmId !== id) { TR.pcm = null; TR.pcmId = null; }
+  ensureAudio(id).then(function(blob){
+    if (view !== 'stage' || ST.id !== id) return;
+    ST.fetching = false;
+    if (blob) A.load(blob, clockDur());
+    var s2 = byId(id);
+    if (blob && s2 && s2.tr) retune(id, blob, s2.tr, 0, false);    /* this song is sung in another key */
+    stageNote();
+  });
+}
+function clockDur(){
+  var L = ST.lyr, last = 0;
+  L.forEach(function(l){ if (typeof l.t === 'number' && l.t > last) last = l.t; });
+  return last ? last + 12 : 180;
+}
+function stageStatic(){
+  var s = song(); if (!s) return;
+  var songs = listNow(), i = songs.findIndex(function(x){ return x.id === s.id; });
+  $('st-title').textContent = s.title || '';
+  $('st-sub').textContent = [(i + 1) + ' من ' + songs.length, s.tr ? 'الطبقة ' + trLabel(s.tr) : '', s.artist].filter(Boolean).join(' · ');
+  $('st-tr').textContent = trLabel(s.tr);
+  $('st-prev').disabled = i <= 0;
+  $('st-next').disabled = i < 0 || i >= songs.length - 1;
+  $('st-off').textContent = ((s.offset || 0) > 0 ? '+' : '') + (s.offset || 0).toFixed(1);
+  $('st-two').hidden = !ST.synced;
+  $('st-ltool').hidden = !ST.synced;
+  var plain = $('st-plain'); plain.hidden = ST.synced; plain.textContent = '';
+  if (!ST.synced) {
+    (s.lines || []).forEach(function(l){ plain.appendChild(h('p', {class:l.k === 's' ? 's' : '', text:l.x})); });
+  }
+  stageNote();
+}
+function stageNote(){
+  var s = song(), box = $('st-note'), acts = $('st-note-a'), msg = '';
+  if (!s) return;
+  acts.textContent = '';
+  var songs = listNow(), i = songs.findIndex(function(x){ return x.id === s.id; }), nx = songs[i + 1];
+  if (ST.ended) {
+    msg = nx ? 'خلصت. اللي بعدها: ' + (nx.title || '') : 'خلصت، ودي آخر أغنية في القائمة';
+    if (nx) acts.appendChild(h('button', {class:'btn sm go', type:'button', text:'افتح اللي بعدها', onclick:function(){ openStage(nx.id); }}));
+  } else if (!ST.lyr.length) {
+    msg = 'الأغنية دي من غير كلمات';
+    acts.appendChild(h('button', {class:'btn sm go', type:'button', text:'اكتب الكلمات', onclick:function(){ openEdit(s.id); }}));
+  } else if (!ST.synced) {
+    msg = 'الكلمات لسه مش ماشية مع الموسيقى';
+    acts.appendChild(h('button', {class:'btn sm go', type:'button', text:'ابدأ المزامنة', onclick:function(){ openSync(s.id); }}));
+  }
+  if (ST.tuning) msg = ST.tuning;
+  else if (!ST.ended && ST.fetching) msg = (msg ? msg + ' · ' : '') + 'الموسيقى بتنزل من حسابك، ثواني…';
+  else if (!ST.ended && !AUD.has(s.id)) {
+    msg = (msg ? msg + ' · ' : '') + 'مفيش ملف موسيقى على الجهاز ده، والتشغيل هيبقى من غير صوت';
+    acts.appendChild(h('button', {class:'btn sm', type:'button', text:'اختار الملف', onclick:function(){ $('st-file').click(); }}));
+  }
+  $('st-note-t').textContent = msg;
+  box.hidden = !msg;
+}
+function tickStage(){
+  var s = song(); if (!s) return;
+  var t = A.time(), d = A.dur || 0, seek = $('st-seek');
+  if (A.playing && A.mode !== 'el' && d && t >= d) { A.pause(); A.base = d; if (A.onend) A.onend(); }
+  if (!ST.seeking) {
+    if (d && Math.abs(Number(seek.max) - d) > 0.05) seek.max = d.toFixed(1);
+    seek.value = t.toFixed(1);
+  }
+  $('st-cur').textContent = fmt(t);
+  $('st-dur').textContent = d ? fmt(d) : '--:--';
+  if (A.playing !== ST.playing) {
+    ST.playing = A.playing;
+    var pb = $('st-play');
+    pb.innerHTML = A.playing ? IC.pause : IC.play;
+    pb.setAttribute('aria-label', A.playing ? 'إيقاف مؤقت' : 'تشغيل');
+    if (A.playing && ST.ended) { ST.ended = false; stageNote(); }
+  }
+  if (!ST.durSaved && A.mode !== 'clock' && d && (!s.dur || Math.abs(s.dur - d) > 1)) {
+    ST.durSaved = true;
+    var copy = JSON.parse(JSON.stringify(s)); copy.dur = Math.round(d); saveSong(copy, true);
+  }
+  if (ST.synced) drawLines(t, s);
+}
+function drawLines(t, s){
+  var L = ST.lyr, pos = t + LEAD + (s.offset || 0), i = -1;
+  while (i + 1 < L.length && L[i + 1].t <= pos) i++;
+  var a = i, wait = false, rem = 0;
+  if (i < 0) { a = 0; wait = true; rem = L[0].t - pos; }
+  else if (i + 1 < L.length) {
+    var gap = L[i + 1].t - L[i].t, sung = pos - L[i].t;
+    /* A long line is still being sung, so it stays up until the next one starts. The screen jumps ahead to the
+       next line (with a countdown) only in a real music break: this line is the break itself, the next line was
+       marked as coming after one, or nothing new has started for a very long time. */
+    var brk = isMus(L[i].x) ? sung > 1.5
+            : L[i + 1].mus ? (gap >= 9 && sung > clamp(L[i].x.length * 0.28, 3.5, 7))
+            : (gap >= 30 && sung > 18);
+    if (brk) { a = i + 1; wait = true; rem = L[i + 1].t - pos; }
+  }
+  ST.cur = a;
+  var key = a + (wait ? 'w' : '');
+  if (key !== ST.key) {
+    var same = ST.key === a + 'w' && !wait;      /* the waiting line just went live: no re-entry animation */
+    ST.key = key;
+    var ea = $('st-a');
+    ea.textContent = L[a].x;
+    ea.classList.toggle('wait', wait);
+    if (!same) { ea.classList.remove('in'); void ea.offsetWidth; ea.classList.add('in'); }
+    $('st-p').textContent = a > 0 ? L[a - 1].x : '';          /* one line behind, two ahead */
+    $('st-b').textContent = L[a + 1] ? L[a + 1].x : '';
+    $('st-c').textContent = L[a + 2] ? L[a + 2].x : '';
+    var sec = $('st-sec');
+    sec.textContent = L[a].sec || '';
+    sec.classList.toggle('off', !L[a].sec);
+  }
+  var c = $('st-count'), txt = '', big = false;
+  if (wait) {
+    if (rem <= 4) { txt = String(Math.max(1, Math.ceil(rem))); big = true; }
+    else txt = 'موسيقى · ' + fmt(rem);
+  }
+  if (txt !== ST.count) {
+    ST.count = txt;
+    c.textContent = txt;
+    c.classList.toggle('off', !txt);
+    c.classList.toggle('big', big);
+  }
+}
+function stageToggle(){
+  if (A.busy) { toast('بجهّز الموسيقى، ثانية واحدة'); return; }
+  A.toggle();
+}
+function stageGo(d){
+  var songs = listNow(), i = songs.findIndex(function(x){ return x.id === ST.id; }), nx = songs[i + d];
+  if (nx) openStage(nx.id);
+}
+function setScale(v){
+  v = clamp(Math.round(v * 10) / 10, 0.6, 1.8);
+  document.documentElement.style.setProperty('--ls', String(v));
+  lsSet(KEY_LS, String(v));
+  return v;
+}
+var scale = setScale(parseFloat(lsGet(KEY_LS)) || 1);
+function nudge(d){
+  var s = song(); if (!s) return;
+  s.offset = Math.round(((s.offset || 0) + d) * 10) / 10;
+  $('st-off').textContent = (s.offset > 0 ? '+' : '') + s.offset.toFixed(1);
+  ST.key = '';
+  saveSoon(s.id);
+}
+function saveSoon(id){
+  clearTimeout(ST.offT);
+  ST.offT = setTimeout(function(){ var cur = byId(id); if (cur) saveSong(cur, true); }, 900);
+}
+function nudgeLine(d){
+  var s = song(); if (!s || !ST.synced) return;
+  var L = ST.lyr, i = clamp(ST.cur || 0, 0, L.length - 1);
+  var lo = i > 0 ? L[i - 1].t + 0.05 : 0, hi = i + 1 < L.length ? L[i + 1].t - 0.05 : 1e9;
+  var t = clamp(Math.round((L[i].t + d) * 100) / 100, lo, hi), n = 0;
+  L[i].t = t;
+  (s.lines || []).forEach(function(l){ if (l.k !== 'l') return; if (n === i) l.t = t; n++; });
+  ST.key = '';
+  toast('السطر ده بقى عند ' + fmt(t) + '.' + Math.floor((t % 1) * 10));
+  saveSoon(s.id);
+}
+$('st-back').addEventListener('click', function(){ A.pause(); show('lib'); renderLib(); });
+$('st-play').addEventListener('click', stageToggle);
+$('st-restart').addEventListener('click', function(){ ST.ended = false; A.seek(0); stageNote(); });
+$('st-prev').addEventListener('click', function(){ stageGo(-1); });
+$('st-next').addEventListener('click', function(){ stageGo(1); });
+$('st-smaller').addEventListener('click', function(){ scale = setScale(scale - 0.1); });
+$('st-bigger').addEventListener('click', function(){ scale = setScale(scale + 0.1); });
+$('st-more').addEventListener('click', function(){
+  var t = $('st-tools'); t.hidden = !t.hidden;
+  this.setAttribute('aria-expanded', String(!t.hidden));
+});
+$('st-early').addEventListener('click', function(){ nudge(0.2); });
+$('st-late').addEventListener('click', function(){ nudge(-0.2); });
+$('st-resync').addEventListener('click', function(){ openSync(ST.id, 0); });
+/* dir -1: every line appears one line earlier (fixes taps made at the END of each line); +1: one line later */
+function shiftAll(dir){
+  var s = song(); if (!s || !ST.synced || ST.lyr.length < 2) return;
+  var copy = JSON.parse(JSON.stringify(s)), ls = copy.lines.filter(function(l){ return l.k === 'l'; });
+  var t = ls.map(function(l){ return l.t; }), n = t.length, out = [], i;
+  if (dir < 0) { out[0] = Math.max(0, t[0] - (t[1] - t[0])); for (i = 1; i < n; i++) out[i] = t[i - 1]; }
+  else { for (i = 0; i < n - 1; i++) out[i] = t[i + 1]; out[n - 1] = t[n - 1] + (t[n - 1] - t[n - 2]); }
+  ls.forEach(function(l, k){ l.t = Math.round(out[k] * 100) / 100; });
+  saveSong(copy);
+  ST.lyr = prep(copy); ST.key = '';
+  toast(dir < 0 ? 'كل السطور اتقدمت سطر. لو بقت أسوأ دوس «أخّر الكل سطر»' : 'كل السطور اتأخرت سطر. لو بقت أسوأ دوس «قدّم الكل سطر»', 5000);
+}
+$('st-all-early').addEventListener('click', function(){ shiftAll(-1); });
+$('st-all-late').addEventListener('click', function(){ shiftAll(1); });
+$('st-l-late').addEventListener('click', function(){ nudgeLine(0.2); });
+$('st-l-early').addEventListener('click', function(){ nudgeLine(-0.2); });
+$('st-l-sync').addEventListener('click', function(){ openSync(ST.id, ST.cur || 0); });
+$('st-edit').addEventListener('click', function(){ openEdit(ST.id); });
+$('st-fs').addEventListener('click', function(){
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else { var p = document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function(){ toast('ملء الشاشة مش متاح هنا'); }); }
+  } catch (e) { toast('ملء الشاشة مش متاح هنا'); }
+});
+if (!document.documentElement.requestFullscreen) $('st-fs').hidden = true;
+var seekEl = $('st-seek');
+seekEl.addEventListener('input', function(){ ST.seeking = true; ST.ended = false; A.seek(Number(this.value)); });
+seekEl.addEventListener('change', function(){ ST.seeking = false; stageNote(); });
+seekEl.addEventListener('pointerup', function(){ ST.seeking = false; });
+$('st-file').addEventListener('change', function(){
+  var f = this.files && this.files[0], id = ST.id; if (!f || !id) return;
+  this.value = '';
+  audioPut(id, f).then(function(){
+    localReplaced(id);
+    if (view !== 'stage' || ST.id !== id) return;
+    ST.durSaved = false; ST.ended = false;
+    A.load(f, clockDur());
+    stageNote();
+  });
+});
+
+/* ---------- standalone file (outside Claude): built-in song list and a backup you can carry between devices ---------- */
+var KEY_SEED = 'saltana.seeded';
+function applySeed(){
+  var seed = window.SALTANA_SEED; if (!Array.isArray(seed)) return;
+  var done = {}, taken = {}, changed = false;
+  try { (JSON.parse(lsGet(KEY_SEED) || '[]') || []).forEach(function(i){ done[i] = true; }); } catch (e) {}
+  seed.forEach(function(d){
+    if (!d || done[d.id]) return;
+    done[d.id] = true; changed = true;
+    if (byId(d.id)) return;
+    var key = norm(cleanStr(d.file || '')), twin = null;
+    /* a file that was added earlier under its raw name takes the proper name instead of becoming a second entry */
+    S.songs.forEach(function(x){ if (!twin && key && !taken[x.id] && x.file && norm(cleanStr(x.file)) === key && x.title === cleanStr(x.file)) twin = x; });
+    if (twin) { taken[twin.id] = true; twin.title = d.title; twin.artist = d.artist || ''; twin.updatedAt = Date.now(); return; }
+    S.songs.push({ id:d.id, title:d.title, artist:d.artist || '', file:d.file || '', lines:[], order:d.order || 0, offset:0, updatedAt:Date.now() });
+  });
+  if (changed) { lsSet(KEY_SEED, JSON.stringify(Object.keys(done))); cacheSave(); }
+}
+$('bk-out').addEventListener('click', function(){
+  var data = JSON.stringify({ app:'marina-karaoke', v:1, at:new Date().toISOString(), songs:S.songs.map(function(x){
+    var o = body(x); o.id = x.id; delete o.asset; delete o.mime; delete o.parts; return o;
+  }), gigs:G.list.map(function(x){ return { id:x.id, name:x.name || '', songs:x.songs || [], at:x.at || 0, updatedAt:x.updatedAt || 0 }; }) });
+  var a = document.createElement('a'), url = URL.createObjectURL(new Blob([data], {type:'application/json'}));
+  a.href = url; a.download = 'marina-karaoke-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ try { URL.revokeObjectURL(url); } catch (e) {} }, 4000);
+  toast('النسخة الاحتياطية نزلت: فيها الأسماء والكلمات والتوقيت والحفلات، من غير ملفات الموسيقى');
+});
+$('bk-in').addEventListener('change', function(){
+  var f = this.files && this.files[0]; this.value = ''; if (!f) return;
+  f.text().then(function(t){
+    var d = JSON.parse(t), list = d && d.songs, add = 0, upd = 0;
+    if (!Array.isArray(list)) throw new Error('shape');
+    list.forEach(function(x){
+      if (!x || typeof x.id !== 'string' || !/^[A-Za-z0-9_-]{1,60}$/.test(x.id) || typeof x.title !== 'string') return;
+      var song = { id:x.id, title:x.title.slice(0, 200), artist:String(x.artist || '').slice(0, 200), file:String(x.file || '').slice(0, 300),
+        lines:(Array.isArray(x.lines) ? x.lines : []).filter(function(l){ return l && (l.k === 'l' || l.k === 's') && typeof l.x === 'string'; })
+          .map(function(l){ return l.k === 's' ? (Number(l.gap) > 0 ? {k:'s', x:l.x, gap:Number(l.gap)} : {k:'s', x:l.x}) : {k:'l', x:l.x, t:typeof l.t === 'number' ? l.t : null}; }),
+        order:Number(x.order) || 0, offset:Number(x.offset) || 0, updatedAt:Number(x.updatedAt) || Date.now() };
+      if (Number(x.dur) > 0) song.dur = Number(x.dur);
+      if (Number(x.tr) >= -6 && Number(x.tr) <= 6 && Number(x.tr)) song.tr = Math.round(Number(x.tr));
+      var cur = byId(x.id);
+      if (!cur) { S.songs.push(song); add++; }
+      else if ((song.updatedAt || 0) > (cur.updatedAt || 0)) { S.songs[S.songs.indexOf(cur)] = song; upd++; }
+    });
+    (Array.isArray(d.gigs) ? d.gigs : []).forEach(function(x){
+      if (!x || typeof x.id !== 'string' || !/^[A-Za-z0-9_-]{1,60}$/.test(x.id)) return;
+      var gig = { id:x.id, name:String(x.name || '').slice(0, 120), at:Number(x.at) || 0, updatedAt:Number(x.updatedAt) || 0,
+        songs:(Array.isArray(x.songs) ? x.songs : []).filter(function(i){ return typeof i === 'string'; }) };
+      var cg = gigById(x.id);
+      if (!cg) G.list.push(gig); else if (gig.updatedAt > (cg.updatedAt || 0)) G.list[G.list.indexOf(cg)] = gig;
+    });
+    gigsSave();
+    cacheSave(); renderLib(); if (S.drive) driveKick(1500);
+    toast('اترجّعت النسخة: ' + add + ' جديدة و' + upd + ' اتحدّثت');
+  }).catch(function(){ toast('الملف ده مش نسخة احتياطية سليمة'); });
+});
+
+/* ---------- keys and pedals ---------- */
+document.addEventListener('keydown', function(e){
+  if (view !== 'sync' && view !== 'stage') return;
+  var k = e.key, go = (k === ' ' || k === 'Spacebar' || k === 'Enter' || k === 'PageDown');
+  var el = document.activeElement;
+  var onCtl = el && el !== document.body && el.id !== 'sy-pad' && el.matches && el.matches('button,input,textarea,a');
+  if (go && (k === 'PageDown' || !onCtl)) {
+    e.preventDefault();
+    if (e.repeat) return;
+    if (view === 'sync') pad(); else stageToggle();
+  } else if (k === 'PageUp' && view === 'stage') { e.preventDefault(); A.seek(0); }
+});
+/* after a touch or mouse press, drop focus so the pedal keeps driving play / mark */
+['v-sync','v-stage'].forEach(function(id){
+  $(id).addEventListener('pointerup', function(){
+    setTimeout(function(){
+      var el = document.activeElement;
+      if (el && el.blur && el.tagName === 'BUTTON') el.blur();
+    }, 0);
+  });
+});
+
+/* ---------- boot ---------- */
+$('st-back').innerHTML = IC.back; $('sy-back').innerHTML = IC.back; $('st-more').innerHTML = IC.more;
+$('st-play').innerHTML = IC.play;
+$('ic-prev').innerHTML = IC.prev; $('ic-next').innerHTML = IC.next; $('ic-restart').innerHTML = IC.restart;
+initStore();
+audioKeys().then(function(){ CL.keys = true; renderLib(); if (view === 'stage') stageNote(); kick(); driveBoot(); });
+(function(){
+  var p = null;
+  try { p = (window.claude && window.claude.use) ? window.claude.use('assets') : null; } catch (e) { p = null; }
+  Promise.resolve(p).catch(function(){ return null; }).then(function(a){ CL.assets = a || null; CL.asked = true; renderLib(); kick(); });
+})();
+})();
+</script>
+
+</body>
+</html>
