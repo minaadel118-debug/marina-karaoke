@@ -16,7 +16,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- build 20261130-120519 -->
+<!-- build 20261130-124656 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <style>
@@ -1361,7 +1361,7 @@ function driveSync(){
   if (!S.drive || !drConfigured()) return;
   if (!drTokenOk()) { drvLine(); return; }
   if (DR.busy) { DR.again = true; return; }
-  DR.busy = true; DR.err = ''; DR.msg = 'بيزامن مع Google Drive…'; drvLine();
+  DR.busy = true; DR.err = ''; DR.detail = ''; DR.authErr = ''; DR.msg = 'بيزامن مع Google Drive…'; drvLine();
   var folder = null, libId = null;
   var push = function(){
     var snap = drSnap(), sig = drSig(snap);
@@ -1380,6 +1380,7 @@ function driveSync(){
     DR.err = DR.failed ? 'some' : '';
   }, function(e){
     DR.err = (e && e.auth) ? 'auth' : (navigator.onLine === false ? 'offline' : 'fail');
+    DR.detail = (e && e.status) ? 'خطأ ' + e.status + ' من Google Drive' : ((e && e.message) || '');
   }).then(function(){
     DR.busy = false; DR.msg = ''; renderLib();
     if (DR.again) { DR.again = false; driveKick(1500); }
@@ -1396,8 +1397,9 @@ function drvLine(){
   if (!drConfigured()) { t = 'المزامنة لسه ماتظبطتش: ناقص رقم العميل بتاع Google في ملف config.js. البرنامج شغال على الجهاز ده عادي.'; show = false; }
   else if (DR.busy) { t = DR.msg || 'بيزامن مع Google Drive…'; show = false; }
   else if (navigator.onLine === false) { t = 'مفيش نت دلوقتي: شغال من الجهاز، والمزامنة هتكمّل لما النت يرجع.'; show = false; }
+  else if (!drTokenOk() && DR.authErr) { t = DR.authErr; label = 'زامن مع Google Drive'; }
   else if (!drTokenOk()) { t = DR.last ? 'عشان تجيب الجديد وتبعت تعديلاتك، دوس زامن.' : 'اربط البرنامج بـ Google Drive عشان الأغاني والكلمات تتزامن بين أجهزتك.'; label = 'زامن مع Google Drive'; }
-  else if (DR.err === 'fail') t = 'المزامنة ماكملتش. جرّب تاني.';
+  else if (DR.err === 'fail') t = 'المزامنة ماكملتش' + (DR.detail ? ' (' + DR.detail + ')' : '') + '. جرّب تاني.';
   else if (DR.err === 'some') t = DR.failed + ' ملف موسيقى ماتزامنش. جرّب تاني.';
   else if (DR.last) t = 'متزامن مع Google Drive · آخر مرة ' + new Date(DR.last).toLocaleTimeString('ar-EG', {hour:'numeric', minute:'2-digit'});
   else t = 'جاهز للمزامنة.';
@@ -1407,8 +1409,14 @@ function drvLine(){
 }
 $('drv-go').addEventListener('click', function(){
   if (drTokenOk()) { driveSync(); return; }
+  DR.authErr = '';
   drAuth().then(driveSync, function(e){
-    toast(e && e.message === 'offline' ? 'مش قادر أوصل لـ Google دلوقتي، اتأكد من النت' : 'الدخول على Google ماكملش', 5000);
+    var m = (e && e.message) || '';
+    DR.authErr = m === 'popup_failed_to_open' ? 'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة (Pop-ups) للموقع ده ودوس تاني.'
+      : m === 'popup_closed' ? 'نافذة Google اتقفلت قبل ما الموافقة تخلص. دوس تاني وكمّل لحد الآخر.'
+      : m === 'access_denied' ? 'Google رفض الدخول. اتأكد إن الإيميل ده متضاف في Test users، وإنك وافقت على الإذن.'
+      : m === 'offline' ? 'صفحة الدخول بتاعة Google ماتحمّلتش. اتأكد من النت واعمل Refresh للصفحة.'
+      : 'الدخول على Google ماكملش' + (m ? ' (' + m + ')' : '') + '.';
     drvLine();
   });
 });
