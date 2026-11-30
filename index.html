@@ -16,7 +16,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- build 20261130-140116 -->
+<!-- build 20261130-142422 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <style>
@@ -116,7 +116,9 @@ svg{width:1.4em;height:1.4em;fill:currentColor;display:block}
 .row-act .ib.ed{grid-column:2;grid-row:1}
 .row-act .ib.ar{grid-column:2;grid-row:2}
 .row-act.arc{display:flex;align-items:center;gap:4px;padding-inline:8px}
-.find input{width:100%;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.5rem 1.1rem}
+.find{display:flex;flex-wrap:wrap;gap:8px}
+.find select{min-height:44px;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;font:inherit}
+.find input{flex:1;min-width:12rem;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.5rem 1.1rem}
 
 .empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px 20px;text-align:center}
 .empty-t{font-family:var(--font-display);font-size:1.6rem;margin:0;color:var(--fg);text-wrap:balance}
@@ -171,7 +173,7 @@ a.btn{text-decoration:none}
 .st-title{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3;padding-inline:6px}
 .st-title span{font-family:var(--font-display);font-size:1.35rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .st-title small{color:var(--stage-dim);font-size:var(--fs-xs)}
-.st-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none;padding:10px;border-radius:var(--r);background:var(--stage-panel);border:1px solid var(--stage-line)}
+.st-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;flex:none;max-height:46vh;overflow-y:auto;padding:10px;border-radius:var(--r);background:var(--stage-panel);border:1px solid var(--stage-line)}
 .tool{display:flex;align-items:center;gap:8px;font-size:var(--fs-xs);color:var(--stage-dim)}
 .tool output{min-width:3.2em;text-align:center;color:var(--stage-fg);font-variant-numeric:tabular-nums}
 
@@ -297,10 +299,18 @@ a.btn{text-decoration:none}
     <label class="vh" for="gig-name">اسم الحفلة</label>
     <input id="gig-name" type="text" autocomplete="off" dir="auto">
     <button class="btn primary" id="gig-pick" type="button">اختار الأغاني</button>
+    <button class="btn" id="gig-copy" type="button">انسخ القائمة</button>
     <button class="btn danger" id="gig-del" type="button">امسح الحفلة</button>
   </div>
   <div class="find" id="find" hidden>
     <input id="lib-q" type="search" placeholder="دوّر على أغنية أو مطرب…" autocomplete="off" dir="auto" aria-label="بحث في الأغاني">
+    <select id="lib-sort" aria-label="ترتيب القائمة">
+      <option value="manual">ترتيبي أنا</option>
+      <option value="title">أبجدي بالاسم</option>
+      <option value="artist">بالمطرب</option>
+      <option value="todo">اللي ناقصها شغل الأول</option>
+      <option value="recent">آخر تعديل الأول</option>
+    </select>
   </div>
   <p class="note" id="lib-note" hidden></p>
   <p class="sync" id="lib-sync" hidden><span id="lib-sync-t"></span><button class="btn" id="lib-sync-retry" type="button" hidden>جرّب تاني</button></p>
@@ -400,6 +410,25 @@ a.btn{text-decoration:none}
       <button class="btn sm" id="st-tr-down" type="button" aria-label="نزّل الطبقة نص تون">− نزّل</button>
       <output id="st-tr" class="time">0</output>
       <button class="btn sm" id="st-tr-up" type="button" aria-label="علّي الطبقة نص تون">+ علّي</button>
+    </div>
+    <div class="tool">
+      <span>بداية الأغنية</span>
+      <button class="btn sm" id="st-start-set" type="button">تبدأ من هنا</button>
+      <button class="btn sm" id="st-start-clear" type="button">من أول الملف</button>
+      <output id="st-start" class="time"></output>
+    </div>
+    <div class="tool">
+      <span>بروفة: السرعة</span>
+      <button class="btn sm" id="st-tempo-down" type="button">− أبطأ</button>
+      <output id="st-tempo" class="time">100%</output>
+      <button class="btn sm" id="st-tempo-up" type="button">+ أسرع</button>
+    </div>
+    <div class="tool">
+      <span>بروفة: تكرار مقطع</span>
+      <button class="btn sm" id="st-loop-a" type="button">البداية هنا</button>
+      <button class="btn sm" id="st-loop-b" type="button">النهاية هنا</button>
+      <button class="btn sm" id="st-loop-x" type="button">إلغاء</button>
+      <output id="st-loop" class="time"></output>
     </div>
     <div class="tool">
       <span>توقيت الكلمات</span>
@@ -674,13 +703,13 @@ function audioKeys(){
 /* ---------- transport: <audio> first, Web Audio if the element refuses, silent clock with no file ---------- */
 var A = {
   mode:'clock', el:null, ctx:null, buf:null, src:null, blob:null, url:null,
-  playing:false, busy:false, base:0, startedAt:0, dur:0, fb:180, gen:0, onend:null,
+  playing:false, busy:false, base:0, startedAt:0, dur:0, fb:180, gen:0, onend:null, tempo:1, rate:1, f:1,
   load:function(blob, fb){
     var self = this;
     this.gen++;
     this.pause();
     if (this.url) { try { URL.revokeObjectURL(this.url); } catch (e) {} this.url = null; }
-    this.buf = null; this.blob = blob || null; this.base = 0; this.dur = 0; this.fb = fb || 180; this.busy = false; this.rate = 1;
+    this.buf = null; this.blob = blob || null; this.base = 0; this.dur = 0; this.fb = fb || 180; this.busy = false; this.rate = 1; this.f = 1;
     if (!blob) {
       this.mode = 'clock'; this.dur = this.fb;
       if (this.el) { this.el.removeAttribute('src'); try { this.el.load(); } catch (e) {} }
@@ -698,7 +727,10 @@ var A = {
     }
     this.url = URL.createObjectURL(blob);
     this.el.src = this.url;
+    try { this.el.preservesPitch = true; this.el.webkitPreservesPitch = true; this.el.mozPreservesPitch = true; } catch (e) {}
+    this.el.defaultPlaybackRate = this.tempo || 1;                /* slower for rehearsal, same key */
     try { this.el.load(); } catch (e) {}
+    this.el.playbackRate = this.tempo || 1;
   },
   toBuffer:function(thenPlay){
     var self = this;
@@ -718,7 +750,7 @@ var A = {
       });
     }).then(function(buf){
       if (g !== self.gen) return;
-      self.buf = buf; self.dur = buf.duration; self.busy = false;
+      self.buf = buf; self.dur = buf.duration; self.busy = false; self.rate = self.tempo || 1; self.f = 1;
       self.base = Math.min(self.base, buf.duration);
       if (thenPlay) self.play();
     }).catch(function(){
@@ -730,8 +762,8 @@ var A = {
   time:function(){
     if (this.mode === 'el') return this.el ? (this.el.currentTime || 0) : 0;
     if (!this.playing) return this.base;
-    if (this.mode === 'buf') return Math.min(this.dur, this.base + (this.ctx.currentTime - this.startedAt));
-    return Math.min(this.dur, this.base + (performance.now() - this.startedAt) / 1000);
+    if (this.mode === 'buf') return Math.min(this.dur, this.base + (this.ctx.currentTime - this.startedAt) * (this.tempo || 1));
+    return Math.min(this.dur, this.base + (performance.now() - this.startedAt) / 1000 * (this.tempo || 1));
   },
   play:function(){
     var self = this;
@@ -749,7 +781,7 @@ var A = {
       try { if (this.ctx.resume) this.ctx.resume(); } catch (e) {}
       if (this.base >= this.dur - 0.05) this.base = 0;
       var s = this.ctx.createBufferSource();
-      s.buffer = this.buf; s.playbackRate.value = this.rate || 1; s.connect(this.ctx.destination); s.start(0, this.base * (this.rate || 1));
+      s.buffer = this.buf; s.playbackRate.value = this.rate || 1; s.connect(this.ctx.destination); s.start(0, this.base * (this.f || 1));
       this.src = s; this.startedAt = this.ctx.currentTime; this.playing = true;
     } else {
       if (this.base >= this.dur - 0.05) this.base = 0;
@@ -776,11 +808,19 @@ var A = {
 /* ---------- transpose: change the key without changing the speed ----------
    The track is time-stretched once (overlap-add with a best-match search), then played faster or slower by the
    same factor, so the length and the lyric timing stay exactly as they were and only the pitch moves. */
-A.useBuffer = function(buf, rate, dur, pos){
+A.useBuffer = function(buf, rate, dur, pos, f){      /* buffer is the track stretched f times; played at `rate` it runs at tempo rate / f */
   this.gen++;
   this.pause();
   if (this.el) { try { this.el.pause(); } catch (e) {} }
-  this.mode = 'buf'; this.buf = buf; this.rate = rate; this.dur = dur; this.base = Math.min(pos || 0, dur); this.busy = false;
+  this.mode = 'buf'; this.buf = buf; this.rate = rate; this.f = f || rate; this.dur = dur; this.base = Math.min(pos || 0, dur); this.busy = false;
+};
+A.setTempo = function(r){
+  var was = this.playing, t = this.time();
+  if (this.mode === 'el') { this.tempo = r; if (this.el) { this.el.defaultPlaybackRate = r; this.el.playbackRate = r; } return; }
+  if (was) this.pause();
+  this.tempo = r; this.base = t;
+  if (this.mode === 'buf') { this.rate = r; this.f = 1; }
+  if (was) this.play();
 };
 function stretchPcm(chs, sr, f, onPct, cancelled){
   var n = chs[0].length, S = Math.round(sr * 0.064), O = Math.round(sr * 0.012), W = Math.round(sr * 0.022);
@@ -843,20 +883,22 @@ function getPcm(id, blob){
   }).then(function(buf){ TR.pcm = buf; TR.pcmId = id; return buf; });
 }
 function retune(id, blob, n, pos, play){
-  var job = ++TR.job;
-  if (!n) {                                                   /* back to the original key: the plain file again */
+  var job = ++TR.job, tempo = ST.tempo || 1;
+  A.tempo = tempo;
+  if (!n) {                                                   /* original key: the plain file (the browser slows it without changing the key) */
+    pos = A.time() || pos;
     A.load(blob, clockDur()); if (pos) A.seek(pos);
     ST.tuning = ''; stageNote(); if (play) A.play();
     return;
   }
-  var f = Math.pow(2, n / 12);
-  A.pause(); A.busy = true; ST.tuning = 'بجهّز الطبقة الجديدة…'; stageNote();
+  var p = Math.pow(2, n / 12), f = p / tempo;
+  A.pause(); A.busy = true; ST.tuning = 'بجهّز الموسيقى…'; stageNote();
   getPcm(id, blob).then(function(pcm){
     if (job !== TR.job) throw new Error('cancelled');
     var chs = [], c;
     for (c = 0; c < Math.min(2, pcm.numberOfChannels); c++) chs.push(pcm.getChannelData(c));
     return stretchPcm(chs, pcm.sampleRate, f, function(pct){
-      if (job === TR.job) { ST.tuning = 'بجهّز الطبقة الجديدة… ' + pct + '%'; stageNote(); }
+      if (job === TR.job) { ST.tuning = 'بجهّز الموسيقى… ' + pct + '%'; stageNote(); }
     }, function(){ return job !== TR.job; }).then(function(r){
       var buf = A.ctx.createBuffer(r.chs.length, r.len, pcm.sampleRate), c2;
       for (c2 = 0; c2 < r.chs.length; c2++) buf.getChannelData(c2).set(r.chs[c2].subarray(0, r.len));
@@ -864,7 +906,8 @@ function retune(id, blob, n, pos, play){
     });
   }).then(function(r){
     if (job !== TR.job || view !== 'stage' || ST.id !== id) return;
-    A.useBuffer(r.buf, f, r.dur, pos);
+    A.tempo = tempo;
+    A.useBuffer(r.buf, p, r.dur, A.time() || pos, f);
     ST.tuning = ''; stageNote();
     if (play) A.play();
   }).catch(function(){
@@ -874,25 +917,64 @@ function retune(id, blob, n, pos, play){
   });
 }
 function trLabel(n){ return (n > 0 ? '+' : '') + (n || 0); }
+function retuneSoon(){                                         /* a few quick presses become one job */
+  var s = song(); if (!s) return;
+  var pos = A.time(), was = A.playing || TR.resume, id = s.id;
+  TR.resume = was; A.pause(); TR.job++;
+  clearTimeout(TR.timer);
+  TR.timer = setTimeout(function(){
+    TR.resume = false;
+    audioGet(id).then(function(blob){
+      var cur = byId(id);
+      if (view !== 'stage' || ST.id !== id || !cur) return;
+      if (!blob) { toast('ضيف ملف الموسيقى الأول'); return; }
+      retune(id, blob, cur.tr || 0, pos, was);
+    });
+  }, 700);
+}
 function setTr(d){
   var s = song(); if (!s) return;
   var n = clamp((s.tr || 0) + d, -6, 6);
   if (n === (s.tr || 0)) { toast('ده آخر حد للطبقة'); return; }
   var copy = JSON.parse(JSON.stringify(s)); if (n) copy.tr = n; else delete copy.tr;
   saveSong(copy, true);
-  $('st-tr').textContent = trLabel(n); stageStatic();
-  var pos = A.time(), was = A.playing || TR.resume, id = s.id;
-  TR.resume = was; A.pause(); TR.job++;
-  clearTimeout(TR.timer);
-  TR.timer = setTimeout(function(){                           /* a few quick presses become one job */
-    TR.resume = false;
-    audioGet(id).then(function(blob){
-      if (view !== 'stage' || ST.id !== id) return;
-      if (!blob) { toast('ضيف ملف الموسيقى الأول عشان الطبقة تتغير'); return; }
-      retune(id, blob, n, pos, was);
-    });
-  }, 700);
+  stageStatic();
+  retuneSoon();
 }
+/* rehearsal only: never saved, back to normal every time a song is opened */
+function setTempo(d){
+  var s = song(); if (!s) return;
+  var r = clamp(Math.round((ST.tempo + d) * 10) / 10, 0.5, 1);
+  if (r === ST.tempo) { toast(r >= 1 ? 'دي السرعة الأصلية' : 'ده أبطأ حد'); return; }
+  ST.tempo = r; stageStatic();
+  if (s.tr && AUD.has(s.id)) retuneSoon(); else A.setTempo(r);
+}
+function loopShow(){
+  $('st-loop').textContent = ST.loop ? fmt(ST.loop.a) + ' ← ' + fmt(ST.loop.b) : (ST.la != null ? 'من ' + fmt(ST.la) : '');
+}
+$('st-tempo-up').addEventListener('click', function(){ setTempo(0.1); });
+$('st-tempo-down').addEventListener('click', function(){ setTempo(-0.1); });
+$('st-loop-a').addEventListener('click', function(){
+  ST.la = A.time(); ST.loop = null; loopShow(); stageStatic();
+  toast('دي بداية المقطع. لما توصل لآخره دوس «النهاية هنا»');
+});
+$('st-loop-b').addEventListener('click', function(){
+  var t = A.time();
+  if (ST.la == null) { toast('حدد بداية المقطع الأول'); return; }
+  if (t < ST.la + 1) { toast('النهاية لازم تبقى بعد البداية'); return; }
+  ST.loop = {a:ST.la, b:t}; A.seek(ST.la); loopShow(); stageStatic();
+});
+$('st-loop-x').addEventListener('click', function(){ ST.loop = null; ST.la = null; loopShow(); stageStatic(); });
+/* where this song starts: skips a long intro for good, on every device */
+function setStart(t){
+  var s = song(); if (!s) return;
+  var copy = JSON.parse(JSON.stringify(s));
+  if (t > 0.5) copy.start = Math.round(t * 10) / 10; else delete copy.start;
+  saveSong(copy, true); stageStatic();
+  toast(copy.start ? 'الأغنية هتبدأ من ' + fmt(copy.start) + ' كل مرة' : 'الأغنية هتبدأ من أول الملف');
+}
+$('st-start-set').addEventListener('click', function(){ setStart(A.time()); });
+$('st-start-clear').addEventListener('click', function(){ setStart(0); });
 $('st-tr-up').addEventListener('click', function(){ setTr(1); });
 $('st-tr-down').addEventListener('click', function(){ setTr(-1); });
 
@@ -916,6 +998,7 @@ function body(song){
   if (song.file) o.file = song.file;
   if (song.tr) o.tr = song.tr;
   if (song.arch) o.arch = true;
+  if (song.start) o.start = song.start;
   if (song.dfile) { o.dfile = song.dfile; o.mime = song.mime || 'audio/mpeg'; if (song.dsize) o.dsize = song.dsize; }
   if (song.asset) { o.asset = song.asset; o.mime = song.mime || 'audio/mpeg'; if (song.parts && song.parts.length > 1) o.parts = song.parts; }
   if (song.example) o.example = true;
@@ -1275,6 +1358,7 @@ function drClean(x){                /* whatever comes back from Drive is data, n
   if (Number(x.dur) > 0) o.dur = Number(x.dur);
   var tr = Math.round(Number(x.tr)); if (tr && tr >= -6 && tr <= 6) o.tr = tr;
   if (x.arch) o.arch = true;
+  if (Number(x.start) > 0) o.start = Number(x.start);
   if (typeof x.dfile === 'string' && /^[A-Za-z0-9_-]{10,120}$/.test(x.dfile)) {
     o.dfile = x.dfile; o.mime = /^audio\/[\w.+-]+$/.test(x.mime || '') ? x.mime : 'audio/mpeg';
     if (Number(x.dsize) > 0) o.dsize = Number(x.dsize);
@@ -1471,10 +1555,64 @@ function curGig(){ return G.cur ? gigById(G.cur) : null; }
 function gigsSorted(){ return G.list.slice().sort(function(a, b){ return (a.at || 0) - (b.at || 0); }); }
 function listNow(){                 /* what the setlist and the stage walk through right now */
   var g = curGig();
-  if (LV.arch) return sorted().filter(function(s){ return s.arch; });
-  return (g ? g.songs.map(byId).filter(Boolean) : sorted()).filter(function(s){ return !s.arch; });     /* archived songs stay out of the way */
+  if (LV.arch) return sortView(sorted().filter(function(s){ return s.arch; }));
+  if (g) return g.songs.map(byId).filter(Boolean).filter(function(s){ return !s.arch; });               /* a gig keeps its own order */
+  return sortView(sorted().filter(function(s){ return !s.arch; }));                                    /* archived songs stay out of the way */
 }
-var LV = { q:'', arch:false };          /* what the list is showing: a search, or the archive */
+var KEY_SORT = 'mk.sort';
+var LV = { q:'', arch:false, sort:lsGet(KEY_SORT) || 'manual' };     /* what the list is showing: a search, a sort, or the archive */
+function sortView(arr){
+  var m = LV.sort; if (!m || m === 'manual') return arr;
+  var key = function(x){ return norm(x.title || ''); }, art = function(x){ return norm((x.artist || '').split('·')[0]); };
+  var todo = function(x){ var l = prep(x); return !l.length ? 0 : !isSynced(l) ? 1 : (!AUD.has(x.id) && !x.dfile && !x.asset) ? 2 : 3; };
+  var byKey = function(a, b){ return key(a).localeCompare(key(b), 'ar'); }, out = arr.slice();
+  if (m === 'title') out.sort(byKey);
+  else if (m === 'artist') out.sort(function(a, b){ return (art(a) || '\uffff').localeCompare(art(b) || '\uffff', 'ar') || byKey(a, b); });
+  else if (m === 'todo') out.sort(function(a, b){ return todo(a) - todo(b) || byKey(a, b); });
+  else if (m === 'recent') out.sort(function(a, b){ return (b.updatedAt || 0) - (a.updatedAt || 0); });
+  return out;
+}
+function songLen(x){ return x.dur ? Math.max(0, x.dur - (x.start || 0)) : 0; }
+function fmtLong(sec){
+  sec = Math.round(sec); if (sec < 3600) return fmt(sec);
+  var hh = Math.floor(sec / 3600), mm = Math.floor(sec % 3600 / 60), ss = sec % 60;
+  return hh + ':' + (mm < 10 ? '0' : '') + mm + ':' + (ss < 10 ? '0' : '') + ss;
+}
+function gigText(g){
+  var songs = g.songs.map(byId).filter(Boolean).filter(function(x){ return !x.arch; }), total = 0, unknown = 0, out = [g.name || 'حفلة', ''];
+  songs.forEach(function(x, i){
+    var who = (x.artist || '').split('·')[0].replace(/[؟?]/g, '').trim(), len = songLen(x);
+    if (len) total += len; else unknown++;
+    out.push((i + 1) + '. ' + (x.title || '') + (who ? ' - ' + who : '') + (len ? ' (' + fmt(len) + ')' : ''));
+  });
+  out.push('', 'عدد الأغاني: ' + songs.length);
+  if (total) out.push('مدة الموسيقى: ' + fmtLong(total) + (unknown ? ' (من غير ' + countLabel(unknown) + ' مدتها مش معروفة)' : '') + '، من غير الفواصل بين الأغاني');
+  return out.join('\n');
+}
+function copyText(text){
+  var fallback = function(){
+    var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+    ta.remove(); return ok;
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text).then(function(){ return true; }, fallback);
+  return Promise.resolve(fallback());
+}
+var durBusy = false;
+function fillDurs(){                    /* learn each track's length once, so gig totals are right before a song is ever opened */
+  if (durBusy) return; durBusy = true;
+  var ids = S.songs.filter(function(x){ return !x.dur && AUD.has(x.id); }).map(function(x){ return x.id; }), i = 0;
+  (function next(){
+    if (i >= ids.length) { durBusy = false; return; }
+    if (view === 'stage' || view === 'sync') { setTimeout(next, 3000); return; }
+    var id = ids[i++];
+    audioGet(id).then(function(b){ return b ? measure(b) : 0; }).then(function(d){
+      var cur = byId(id);
+      if (cur && !cur.dur && d > 1) { var c = JSON.parse(JSON.stringify(cur)); c.dur = Math.round(d); c.updatedAt = cur.updatedAt; S.songs[S.songs.indexOf(cur)] = c; saveSong(c, true); }
+    }).catch(function(){}).then(function(){ setTimeout(next, 30); });
+  })();
+}
 function matchQ(s, toks){               /* every typed word must appear in the title, the artist or the file name */
   var hay = norm((s.title || '') + ' ' + (s.artist || '') + ' ' + cleanStr(s.file || ''));
   return toks.every(function(t){ return hay.indexOf(t) >= 0; });
@@ -1562,6 +1700,11 @@ $('gig-name').addEventListener('change', function(){
 });
 $('gig-pick').addEventListener('click', function(){ G.pick = !G.pick; renderLib(); });
 $('lib-q').addEventListener('input', function(){ LV.q = this.value; renderLib(); });
+$('lib-sort').addEventListener('change', function(){ LV.sort = this.value; lsSet(KEY_SORT, LV.sort); renderLib(); });
+$('gig-copy').addEventListener('click', function(){
+  var g = curGig(); if (!g) return;
+  copyText(gigText(g)).then(function(ok){ toast(ok ? 'قائمة الحفلة اتنسخت، الصقها في أي رسالة' : 'النسخ ماتمش من المتصفح ده', 4000); });
+});
 $('lib-q').addEventListener('keydown', function(e){ if (e.key === 'Escape' && this.value) { this.value = ''; LV.q = ''; renderLib(); } });
 $('ed-arch').addEventListener('click', function(){
   var cur = ED.id ? byId(ED.id) : null; if (!cur) return;
@@ -1611,7 +1754,9 @@ function loop(){
 function renderLib(){
   var list = $('list'), g = curGig(), picking = !!(g && G.pick);
   if (LV.arch && !S.songs.some(function(x){ return x.arch; })) LV.arch = false;
-  var all = picking ? sorted().filter(function(x){ return !x.arch; }) : listNow();
+  var all = picking ? sortView(sorted().filter(function(x){ return !x.arch; })) : listNow();
+  var sortedView = !g && LV.sort !== 'manual';
+  $('lib-sort').hidden = !!g && !picking; $('lib-sort').value = LV.sort;
   var toks = norm(LV.q).split(' ').filter(Boolean), flt = toks.length > 0;
   var songs = flt ? all.filter(function(x){ return matchQ(x, toks); }) : all, total = 0, known = 0, inGig = 0;
   renderGigs();
@@ -1620,8 +1765,8 @@ function renderLib(){
   if (picking) inGig = all.filter(function(x){ return g.songs.indexOf(x.id) >= 0; }).length;
   songs.forEach(function(s){
     if (picking) { list.appendChild(pickRow(s, g)); return; }
-    if (s.dur) { total += s.dur; known++; }
-    list.appendChild(row(s, all.indexOf(s), all, flt));
+    if (s.dur) { total += songLen(s); known++; }
+    list.appendChild(row(s, all.indexOf(s), all, flt || sortedView));
   });
   $('empty').hidden = songs.length > 0;
   if (!songs.length) {
@@ -1640,7 +1785,8 @@ function renderLib(){
   $('lib-sum').textContent = picking ? 'علّم على أغاني الحفلة · متعلّم ' + inGig + ' من ' + all.length
     : flt ? songs.length + ' نتيجة من ' + all.length
     : LV.arch ? 'الأرشيف · ' + countLabel(all.length) + ' · مش بتظهر في القائمة ولا في الحفلات'
-    : songs.length ? countLabel(songs.length) + (known ? ' · ' + fmt(total) + ' موسيقى' : '') + (g ? ' · بترتيب الحفلة' : ' · بترتيب الغنا')
+    : songs.length ? countLabel(songs.length) + (known ? ' · ' + fmtLong(total) + ' موسيقى' : '') + (known && known < songs.length ? ' (من غير ' + countLabel(songs.length - known) + ')' : '')
+        + (g ? ' · بترتيب الحفلة' : sortedView ? '' : ' · بترتيب الغنا')
     : (g ? 'قائمة الحفلة' : 'قائمة الأغاني بترتيب الغنا');
   var note = $('lib-note');
   var nt = S.slow ? 'مش قادر أوصل للأغاني المحفوظة على الحساب دلوقتي. اللي ظاهر هو نسخة الجهاز ده وممكن تكون قديمة.'
@@ -1786,7 +1932,7 @@ function importFiles(files){
     });
   });
   p.then(function(){
-    renderLib(); kick(); if (S.drive) driveKick(1500);
+    renderLib(); kick(); if (S.drive) driveKick(1500); fillDurs();
     var parts = [];
     if (linked) parts.push(linked + ' ملف راح لأغنيته');
     if (made) parts.push(countLabel(made) + ' جديدة');
@@ -1876,9 +2022,11 @@ function openSync(id, from){
   renderSync();
   ensureAudio(id).then(function(blob){
     if (view !== 'sync' || SY.id !== id) return;
-    A.load(blob, 900);
+    A.tempo = 1; A.load(blob, 900);
     if (!blob) toast('مفيش موسيقى على الجهاز ده، العدّاد هيمشي من غير صوت');
+    var cs = byId(id);
     if (SY.m.length) A.seek(Math.max(0, SY.m[SY.m.length - 1] - 3));
+    else if (cs && cs.start) A.seek(cs.start);
   });
 }
 function renderSync(){
@@ -2031,15 +2179,16 @@ $('sy-back').addEventListener('click', function(){
 });
 
 /* ---------- stage: two lines, count-in, big controls ---------- */
-var ST = { id:null, lyr:[], synced:false, cur:0, fetching:false, tuning:'', key:'', playing:null, ended:false, durSaved:false, seeking:false, count:'', offT:0 };
+var ST = { id:null, lyr:[], synced:false, cur:0, fetching:false, tempo:1, loop:null, la:null, tuning:'', key:'', playing:null, ended:false, durSaved:false, seeking:false, count:'', offT:0 };
 function song(){ return byId(ST.id); }
 function openStage(id){
   var s = byId(id); if (!s) return;
   A.pause();
   ST.id = id; ST.lyr = prep(s); ST.synced = isSynced(ST.lyr);
   ST.key = ''; ST.playing = null; ST.ended = false; ST.durSaved = false; ST.count = '';
+  ST.tempo = 1; ST.loop = null; ST.la = null; A.tempo = 1; loopShow();     /* rehearsal settings never carry into the next song */
   A.onend = function(){ if (view === 'stage') { ST.ended = true; stageNote(); } };
-  A.load(null, clockDur());
+  A.load(null, clockDur()); A.seek(s.start || 0);
   show('stage');
   stageStatic();
   ST.fetching = !AUD.has(id) && !!s.asset; ST.tuning = ''; TR.job++; clearTimeout(TR.timer); TR.resume = false;
@@ -2047,9 +2196,9 @@ function openStage(id){
   ensureAudio(id).then(function(blob){
     if (view !== 'stage' || ST.id !== id) return;
     ST.fetching = false;
-    if (blob) A.load(blob, clockDur());
-    var s2 = byId(id);
-    if (blob && s2 && s2.tr) retune(id, blob, s2.tr, 0, false);    /* this song is sung in another key */
+    var s2 = byId(id), st0 = (s2 && s2.start) || 0;
+    if (blob) { A.load(blob, clockDur()); A.seek(st0); }
+    if (blob && s2 && s2.tr) retune(id, blob, s2.tr, st0, false);  /* this song is sung in another key */
     stageNote();
   });
 }
@@ -2062,8 +2211,11 @@ function stageStatic(){
   var s = song(); if (!s) return;
   var songs = listNow(), i = songs.findIndex(function(x){ return x.id === s.id; });
   $('st-title').textContent = s.title || '';
-  $('st-sub').textContent = [(i + 1) + ' من ' + songs.length, s.tr ? 'الطبقة ' + trLabel(s.tr) : '', s.artist].filter(Boolean).join(' · ');
+  $('st-sub').textContent = [(i + 1) + ' من ' + songs.length, s.tr ? 'الطبقة ' + trLabel(s.tr) : '',
+    ST.tempo < 1 ? 'بروفة: السرعة ' + Math.round(ST.tempo * 100) + '%' : '', ST.loop ? 'بروفة: تكرار مقطع' : '', s.artist].filter(Boolean).join(' · ');
   $('st-tr').textContent = trLabel(s.tr);
+  $('st-tempo').textContent = Math.round(ST.tempo * 100) + '%';
+  $('st-start').textContent = s.start ? fmt(s.start) : 'أول الملف';
   $('st-prev').disabled = i <= 0;
   $('st-next').disabled = i < 0 || i >= songs.length - 1;
   $('st-off').textContent = ((s.offset || 0) > 0 ? '+' : '') + (s.offset || 0).toFixed(1);
@@ -2103,6 +2255,7 @@ function tickStage(){
   var s = song(); if (!s) return;
   var t = A.time(), d = A.dur || 0, seek = $('st-seek');
   if (A.playing && A.mode !== 'el' && d && t >= d) { A.pause(); A.base = d; if (A.onend) A.onend(); }
+  if (ST.loop && A.playing && t >= ST.loop.b) { A.seek(ST.loop.a); t = ST.loop.a; }
   if (!ST.seeking) {
     if (d && Math.abs(Number(seek.max) - d) > 0.05) seek.max = d.toFixed(1);
     seek.value = t.toFixed(1);
@@ -2167,6 +2320,7 @@ function drawLines(t, s){
 }
 function stageToggle(){
   if (A.busy) { toast('بجهّز الموسيقى، ثانية واحدة'); return; }
+  if (ST.ended && !A.playing) { var s = song(); ST.ended = false; A.seek((s && s.start) || 0); stageNote(); }
   A.toggle();
 }
 function stageGo(d){
@@ -2204,7 +2358,7 @@ function nudgeLine(d){
 }
 $('st-back').addEventListener('click', function(){ A.pause(); show('lib'); renderLib(); });
 $('st-play').addEventListener('click', stageToggle);
-$('st-restart').addEventListener('click', function(){ ST.ended = false; A.seek(0); stageNote(); });
+$('st-restart').addEventListener('click', function(){ var s = song(); ST.ended = false; A.seek((s && s.start) || 0); stageNote(); });
 $('st-prev').addEventListener('click', function(){ stageGo(-1); });
 $('st-next').addEventListener('click', function(){ stageGo(1); });
 $('st-smaller').addEventListener('click', function(){ scale = setScale(scale - 0.1); });
@@ -2298,6 +2452,7 @@ $('bk-in').addEventListener('change', function(){
         order:Number(x.order) || 0, offset:Number(x.offset) || 0, updatedAt:Number(x.updatedAt) || Date.now() };
       if (Number(x.dur) > 0) song.dur = Number(x.dur);
       if (x.arch) song.arch = true;
+      if (Number(x.start) > 0) song.start = Number(x.start);
       if (Number(x.tr) >= -6 && Number(x.tr) <= 6 && Number(x.tr)) song.tr = Math.round(Number(x.tr));
       var cur = byId(x.id);
       if (!cur) { S.songs.push(song); add++; }
@@ -2343,7 +2498,7 @@ $('st-back').innerHTML = IC.back; $('sy-back').innerHTML = IC.back; $('st-more')
 $('st-play').innerHTML = IC.play;
 $('ic-prev').innerHTML = IC.prev; $('ic-next').innerHTML = IC.next; $('ic-restart').innerHTML = IC.restart;
 initStore();
-audioKeys().then(function(){ CL.keys = true; renderLib(); if (view === 'stage') stageNote(); kick(); driveBoot(); });
+audioKeys().then(function(){ CL.keys = true; renderLib(); if (view === 'stage') stageNote(); kick(); driveBoot(); setTimeout(fillDurs, 2500); });
 (function(){
   var p = null;
   try { p = (window.claude && window.claude.use) ? window.claude.use('assets') : null; } catch (e) { p = null; }
