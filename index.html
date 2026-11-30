@@ -16,7 +16,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- build 20261130-124656 -->
+<!-- build 20261130-131016 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <style>
@@ -1183,13 +1183,16 @@ function drAuth(){                  /* opens Google's own window, so it has to s
     });
     DR.onTok = function(r){
       if (r && r.access_token) {
+        var o2 = google.accounts.oauth2;
+        if (o2.hasGrantedAllScopes && !o2.hasGrantedAllScopes(r, 'https://www.googleapis.com/auth/drive.file')) { DR.consent = true; rej(new Error('no_scope')); return; }
+        DR.consent = false;
         DR.tok = r.access_token; DR.exp = Date.now() + (Number(r.expires_in) || 3600) * 1000 - 60000;
         lsSet(KEY_TOK, JSON.stringify({t:DR.tok, e:DR.exp}));
         res();
       } else rej(new Error((r && r.error) || 'denied'));
     };
     DR.onErr = function(e){ rej(new Error((e && e.type) || 'closed')); };
-    DR.client.requestAccessToken({prompt:''});
+    DR.client.requestAccessToken({prompt:DR.consent ? 'consent' : ''});
   });
 }
 function drFetch(url, opts){
@@ -1199,7 +1202,13 @@ function drFetch(url, opts){
   opts.headers = hd;
   return fetch(url, opts).then(function(r){
     if (r.status === 401) { DR.tok = null; DR.exp = 0; lsSet(KEY_TOK, ''); var e = new Error('auth'); e.auth = true; throw e; }
-    if (!r.ok) { var e2 = new Error('drive ' + r.status); e2.status = r.status; throw e2; }
+    if (!r.ok) {
+      return r.text().then(function(t){ return t; }, function(){ return ''; }).then(function(t){
+        var e2 = new Error('drive ' + r.status); e2.status = r.status;
+        try { var j = JSON.parse(t).error; e2.reason = (j.errors && j.errors[0] && j.errors[0].reason) || j.status || ''; e2.info = String(j.message || '').slice(0, 200); } catch (x) {}
+        throw e2;
+      });
+    }
     return r;
   });
 }
@@ -1380,7 +1389,10 @@ function driveSync(){
     DR.err = DR.failed ? 'some' : '';
   }, function(e){
     DR.err = (e && e.auth) ? 'auth' : (navigator.onLine === false ? 'offline' : 'fail');
-    DR.detail = (e && e.status) ? 'خطأ ' + e.status + ' من Google Drive' : ((e && e.message) || '');
+    var why = ((e && e.reason) || '') + ' ' + ((e && e.info) || '');
+    if (/accessNotConfigured|SERVICE_DISABLED|has not been used|is disabled/i.test(why)) DR.detail = 'خدمة Google Drive API مش مفعّلة في مشروع Google Cloud';
+    else if (/insufficient/i.test(why)) { DR.detail = 'إذن Google Drive ماتوافقش عليه في نافذة Google'; DR.tok = null; DR.exp = 0; lsSet(KEY_TOK, ''); DR.consent = true; }
+    else DR.detail = (e && e.status) ? 'خطأ ' + e.status + (e.reason ? ' ' + e.reason : '') + ' من Google Drive' : ((e && e.message) || '');
   }).then(function(){
     DR.busy = false; DR.msg = ''; renderLib();
     if (DR.again) { DR.again = false; driveKick(1500); }
@@ -1415,6 +1427,7 @@ $('drv-go').addEventListener('click', function(){
     DR.authErr = m === 'popup_failed_to_open' ? 'المتصفح منع نافذة Google. اسمح بالنوافذ المنبثقة (Pop-ups) للموقع ده ودوس تاني.'
       : m === 'popup_closed' ? 'نافذة Google اتقفلت قبل ما الموافقة تخلص. دوس تاني وكمّل لحد الآخر.'
       : m === 'access_denied' ? 'Google رفض الدخول. اتأكد إن الإيميل ده متضاف في Test users، وإنك وافقت على الإذن.'
+      : m === 'no_scope' ? 'إذن Google Drive ماتوافقش عليه. دوس تاني، وفي نافذة Google علّم على مربع Google Drive قبل ما تدوس Continue.'
       : m === 'offline' ? 'صفحة الدخول بتاعة Google ماتحمّلتش. اتأكد من النت واعمل Refresh للصفحة.'
       : 'الدخول على Google ماكملش' + (m ? ' (' + m + ')' : '') + '.';
     drvLine();
