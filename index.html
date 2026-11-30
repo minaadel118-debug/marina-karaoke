@@ -16,7 +16,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- build 20261130-131016 -->
+<!-- build 20261130-140116 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <style>
@@ -113,7 +113,10 @@ svg{width:1.4em;height:1.4em;fill:currentColor;display:block}
 .chip.ex{color:var(--accent);border-color:var(--accent)}
 .row-act{display:grid;grid-template-columns:auto auto;grid-template-rows:1fr 1fr;align-items:center;padding-inline:4px;border-inline-start:1px solid var(--line)}
 .row-act .ib{width:42px;height:40px;color:var(--muted)}
-.row-act .ib.ed{grid-column:2;grid-row:1 / span 2;height:44px}
+.row-act .ib.ed{grid-column:2;grid-row:1}
+.row-act .ib.ar{grid-column:2;grid-row:2}
+.row-act.arc{display:flex;align-items:center;gap:4px;padding-inline:8px}
+.find input{width:100%;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:.5rem 1.1rem}
 
 .empty{border:1px dashed var(--line);border-radius:var(--r);padding:28px 20px;text-align:center}
 .empty-t{font-family:var(--font-display);font-size:1.6rem;margin:0;color:var(--fg);text-wrap:balance}
@@ -296,6 +299,9 @@ a.btn{text-decoration:none}
     <button class="btn primary" id="gig-pick" type="button">اختار الأغاني</button>
     <button class="btn danger" id="gig-del" type="button">امسح الحفلة</button>
   </div>
+  <div class="find" id="find" hidden>
+    <input id="lib-q" type="search" placeholder="دوّر على أغنية أو مطرب…" autocomplete="off" dir="auto" aria-label="بحث في الأغاني">
+  </div>
   <p class="note" id="lib-note" hidden></p>
   <p class="sync" id="lib-sync" hidden><span id="lib-sync-t"></span><button class="btn" id="lib-sync-retry" type="button" hidden>جرّب تاني</button></p>
   <ol class="list" id="list"></ol>
@@ -338,6 +344,7 @@ a.btn{text-decoration:none}
       <button class="btn primary" type="submit" id="ed-save-sync">حفظ ومزامنة</button>
       <button class="btn" type="button" id="ed-auto">توزيع تقريبي للتوقيت</button>
       <button class="btn" type="button" id="ed-save">حفظ بس</button>
+      <button class="btn" type="button" id="ed-arch" hidden>انقل للأرشيف</button>
       <button class="btn danger" type="button" id="ed-del" hidden>امسح الأغنية</button>
     </div>
   </form>
@@ -465,6 +472,7 @@ var IC = {
   up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7l6 7H6z"/></svg>',
   down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17l-6-7h12z"/></svg>',
   edit:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 16.5V20h3.5L18 9.5 14.5 6zM19.7 7.8a1 1 0 0 0 0-1.4l-2.1-2.1a1 1 0 0 0-1.4 0l-1.3 1.3L18.4 9z"/></svg>',
+  box:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v5H3zm2 7h14v9H5zm4 2v2h6v-2z"/></svg>',
   check:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 16.2 5.3 12l-1.4 1.4 5.6 5.6 11-11-1.4-1.4z"/></svg>',
   more:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
 };
@@ -907,6 +915,7 @@ function body(song){
   if (song.dur) o.dur = song.dur;
   if (song.file) o.file = song.file;
   if (song.tr) o.tr = song.tr;
+  if (song.arch) o.arch = true;
   if (song.dfile) { o.dfile = song.dfile; o.mime = song.mime || 'audio/mpeg'; if (song.dsize) o.dsize = song.dsize; }
   if (song.asset) { o.asset = song.asset; o.mime = song.mime || 'audio/mpeg'; if (song.parts && song.parts.length > 1) o.parts = song.parts; }
   if (song.example) o.example = true;
@@ -1265,6 +1274,7 @@ function drClean(x){                /* whatever comes back from Drive is data, n
             lines:drLines(x.lines), order:Number(x.order) || 0, offset:Number(x.offset) || 0, updatedAt:Number(x.updatedAt) || 0 };
   if (Number(x.dur) > 0) o.dur = Number(x.dur);
   var tr = Math.round(Number(x.tr)); if (tr && tr >= -6 && tr <= 6) o.tr = tr;
+  if (x.arch) o.arch = true;
   if (typeof x.dfile === 'string' && /^[A-Za-z0-9_-]{10,120}$/.test(x.dfile)) {
     o.dfile = x.dfile; o.mime = /^audio\/[\w.+-]+$/.test(x.mime || '') ? x.mime : 'audio/mpeg';
     if (Number(x.dsize) > 0) o.dsize = Number(x.dsize);
@@ -1461,7 +1471,24 @@ function curGig(){ return G.cur ? gigById(G.cur) : null; }
 function gigsSorted(){ return G.list.slice().sort(function(a, b){ return (a.at || 0) - (b.at || 0); }); }
 function listNow(){                 /* what the setlist and the stage walk through right now */
   var g = curGig();
-  return g ? g.songs.map(byId).filter(Boolean) : sorted();
+  if (LV.arch) return sorted().filter(function(s){ return s.arch; });
+  return (g ? g.songs.map(byId).filter(Boolean) : sorted()).filter(function(s){ return !s.arch; });     /* archived songs stay out of the way */
+}
+var LV = { q:'', arch:false };          /* what the list is showing: a search, or the archive */
+function matchQ(s, toks){               /* every typed word must appear in the title, the artist or the file name */
+  var hay = norm((s.title || '') + ' ' + (s.artist || '') + ' ' + cleanStr(s.file || ''));
+  return toks.every(function(t){ return hay.indexOf(t) >= 0; });
+}
+function openArch(){
+  G.cur = null; G.pick = false; lsSet(KEY_GC, ''); LV.arch = true;
+  gigDelReset(); renderLib(); window.scrollTo(0, 0);
+}
+function setArch(id, on){
+  var cur = byId(id); if (!cur) return;
+  var copy = JSON.parse(JSON.stringify(cur));
+  if (on) copy.arch = true; else delete copy.arch;
+  saveSong(copy, true);
+  toast(on ? '«' + (cur.title || '') + '» اتنقلت للأرشيف، وتلاقيها في «الأرشيف» فوق القائمة' : '«' + (cur.title || '') + '» رجعت للقائمة', 4500);
 }
 function saveGig(g, quiet){
   g.updatedAt = Date.now();
@@ -1486,12 +1513,12 @@ function deleteGig(id){
 }
 function gigDelReset(){ clearTimeout(G.delArmed); G.delArmed = 0; $('gig-del').textContent = 'امسح الحفلة'; }
 function openGig(id){
-  G.cur = id || null; G.pick = false; lsSet(KEY_GC, id || '');
+  G.cur = id || null; G.pick = false; lsSet(KEY_GC, id || ''); LV.arch = false;
   gigDelReset(); renderLib(); window.scrollTo(0, 0);
 }
 function newGig(){
   var g = { id:newId(), name:'حفلة جديدة', songs:[], at:Date.now() };
-  G.cur = g.id; G.pick = true; lsSet(KEY_GC, g.id);
+  G.cur = g.id; G.pick = true; lsSet(KEY_GC, g.id); LV.arch = false;
   gigDelReset(); saveGig(g, true);
   var inp = $('gig-name'); inp.value = g.name; inp.focus(); inp.select();
 }
@@ -1504,11 +1531,13 @@ function toggleInGig(songId){
 function renderGigs(){
   var nav = $('gigs'), g = curGig();
   nav.textContent = '';
-  nav.appendChild(h('button', {class:'gig' + (g ? '' : ' on'), type:'button', text:'كل الأغاني', onclick:function(){ openGig(null); }}));
+  var nArch = S.songs.filter(function(x){ return x.arch; }).length;
+  nav.appendChild(h('button', {class:'gig' + ((g || LV.arch) ? '' : ' on'), type:'button', text:'كل الأغاني', onclick:function(){ openGig(null); }}));
   gigsSorted().forEach(function(x){
     nav.appendChild(h('button', {class:'gig' + (g && g.id === x.id ? ' on' : ''), type:'button', text:x.name || 'حفلة بدون اسم',
       onclick:function(){ openGig(x.id); }}));
   });
+  if (nArch || LV.arch) nav.appendChild(h('button', {class:'gig' + (LV.arch ? ' on' : ''), type:'button', text:'الأرشيف (' + nArch + ')', onclick:openArch}));
   nav.appendChild(h('button', {class:'gig add', type:'button', text:'+ حفلة جديدة', onclick:newGig}));
   $('gigbar').hidden = !g;
   if (g) {
@@ -1532,6 +1561,12 @@ $('gig-name').addEventListener('change', function(){
   var copy = JSON.parse(JSON.stringify(g)); copy.name = name; saveGig(copy);
 });
 $('gig-pick').addEventListener('click', function(){ G.pick = !G.pick; renderLib(); });
+$('lib-q').addEventListener('input', function(){ LV.q = this.value; renderLib(); });
+$('lib-q').addEventListener('keydown', function(e){ if (e.key === 'Escape' && this.value) { this.value = ''; LV.q = ''; renderLib(); } });
+$('ed-arch').addEventListener('click', function(){
+  var cur = ED.id ? byId(ED.id) : null; if (!cur) return;
+  setArch(cur.id, !cur.arch); show('lib');
+});
 $('gig-del').addEventListener('click', function(){
   var b = this, g = curGig(); if (!g) return;
   if (!G.delArmed) {
@@ -1575,18 +1610,26 @@ function loop(){
 /* ---------- setlist ---------- */
 function renderLib(){
   var list = $('list'), g = curGig(), picking = !!(g && G.pick);
-  var songs = picking ? sorted() : listNow(), total = 0, known = 0, inGig = 0;
+  if (LV.arch && !S.songs.some(function(x){ return x.arch; })) LV.arch = false;
+  var all = picking ? sorted().filter(function(x){ return !x.arch; }) : listNow();
+  var toks = norm(LV.q).split(' ').filter(Boolean), flt = toks.length > 0;
+  var songs = flt ? all.filter(function(x){ return matchQ(x, toks); }) : all, total = 0, known = 0, inGig = 0;
   renderGigs();
+  $('find').hidden = S.songs.length === 0;
   list.textContent = '';
-  songs.forEach(function(s, i){
-    if (picking) { if (g.songs.indexOf(s.id) >= 0) inGig++; list.appendChild(pickRow(s, g)); return; }
+  if (picking) inGig = all.filter(function(x){ return g.songs.indexOf(x.id) >= 0; }).length;
+  songs.forEach(function(s){
+    if (picking) { list.appendChild(pickRow(s, g)); return; }
     if (s.dur) { total += s.dur; known++; }
-    list.appendChild(row(s, i, songs));
+    list.appendChild(row(s, all.indexOf(s), all, flt));
   });
   $('empty').hidden = songs.length > 0;
   if (!songs.length) {
     if (!S.ready) { $('empty-t').textContent = 'بجيب الأغاني المحفوظة…'; $('empty-d').textContent = ''; }
-    else if (g) {
+    else if (flt) {
+      $('empty-t').textContent = 'مفيش أغنية بالاسم ده';
+      $('empty-d').textContent = 'جرّب كلمة تانية من اسم الأغنية أو المطرب، أو امسح البحث.' + (!LV.arch && S.songs.some(function(x){ return x.arch; }) ? ' ولو الأغنية في الأرشيف، دوّر عليها من هناك.' : '');
+    } else if (g) {
       $('empty-t').textContent = 'الحفلة دي لسه فاضية';
       $('empty-d').textContent = 'دوس «اختار الأغاني» وعلّم على اللي هتتغنى في الحفلة دي، وبعدها رتّبهم بالأسهم.';
     } else {
@@ -1594,7 +1637,9 @@ function renderLib(){
       $('empty-d').textContent = 'دوس «ضيف ملفات موسيقى» واختار كل الملفات مرة واحدة، وكل ملف هيبقى أغنية. بعدها الصق كلمات كل أغنية ودوس مرة مع بداية كل سطر عشان الكلمات تمشي مع الموسيقى.';
     }
   }
-  $('lib-sum').textContent = picking ? 'علّم على أغاني الحفلة · متعلّم ' + inGig + ' من ' + songs.length
+  $('lib-sum').textContent = picking ? 'علّم على أغاني الحفلة · متعلّم ' + inGig + ' من ' + all.length
+    : flt ? songs.length + ' نتيجة من ' + all.length
+    : LV.arch ? 'الأرشيف · ' + countLabel(all.length) + ' · مش بتظهر في القائمة ولا في الحفلات'
     : songs.length ? countLabel(songs.length) + (known ? ' · ' + fmt(total) + ' موسيقى' : '') + (g ? ' · بترتيب الحفلة' : ' · بترتيب الغنا')
     : (g ? 'قائمة الحفلة' : 'قائمة الأغاني بترتيب الغنا');
   var note = $('lib-note');
@@ -1613,7 +1658,7 @@ function renderLib(){
   drvLine();
   syncLine();
 }
-function row(s, i, songs){
+function row(s, i, songs, flt){
   var lyr = prep(s), chips = h('span', {class:'chips'});
   if (s.example) chips.appendChild(h('span', {class:'chip ex', text:'مثال'}));
   if (!lyr.length) chips.appendChild(h('span', {class:'chip hot', text:'من غير كلمات'}));
@@ -1626,16 +1671,21 @@ function row(s, i, songs){
   if (sub) meta.appendChild(h('span', {class:'sub', text:sub, dir:'auto'}));
   meta.appendChild(chips);
   var name = s.title || 'الأغنية';
+  var acts = LV.arch
+    ? h('div', {class:'row-act arc'},
+        h('button', {class:'btn', type:'button', text:'رجّعها', 'aria-label':'رجّع ' + name + ' للقائمة', onclick:function(){ setArch(s.id, false); }}),
+        h('button', {class:'ib', type:'button', icon:'edit', 'aria-label':'تعديل ' + name, onclick:function(){ openEdit(s.id); }}))
+    : h('div', {class:'row-act'},                 /* arrows are off while a search hides part of the list */
+        h('button', {class:'ib', type:'button', icon:'up', 'aria-label':'قدّم ' + name, disabled:flt || i === 0,
+          onclick:function(){ move(songs, i, -1); }}),
+        h('button', {class:'ib', type:'button', icon:'down', 'aria-label':'أخّر ' + name, disabled:flt || i === songs.length - 1,
+          onclick:function(){ move(songs, i, 1); }}),
+        h('button', {class:'ib ed', type:'button', icon:'edit', 'aria-label':'تعديل ' + name, onclick:function(){ openEdit(s.id); }}),
+        h('button', {class:'ib ar', type:'button', icon:'box', title:'انقل للأرشيف', 'aria-label':'انقل ' + name + ' للأرشيف', onclick:function(){ setArch(s.id, true); }}));
   return h('li', {class:'row'},
     h('button', {class:'row-main', type:'button', onclick:function(){ openStage(s.id); }},
       h('span', {class:'num', text:String(i + 1)}), meta),
-    h('div', {class:'row-act'},
-      h('button', {class:'ib', type:'button', icon:'up', 'aria-label':'قدّم ' + name, disabled:i === 0,
-        onclick:function(){ move(songs, i, -1); }}),
-      h('button', {class:'ib', type:'button', icon:'down', 'aria-label':'أخّر ' + name, disabled:i === songs.length - 1,
-        onclick:function(){ move(songs, i, 1); }}),
-      h('button', {class:'ib ed', type:'button', icon:'edit', 'aria-label':'تعديل ' + name,
-        onclick:function(){ openEdit(s.id); }})));
+    acts);
 }
 function move(songs, i, d){
   var j = i + d; if (j < 0 || j >= songs.length) return;
@@ -1666,6 +1716,7 @@ function openEdit(id){
   $('f-lyrics').value = s ? lyricsText(s.lines) : '';
   $('f-audio').value = '';
   $('f-audio-name').textContent = (s && AUD.has(s.id)) ? 'الموسيقى موجودة على الجهاز ده' : 'لسه مفيش ملف على الجهاز ده';
+  var ar = $('ed-arch'); ar.hidden = !s; ar.textContent = (s && s.arch) ? 'رجّعها من الأرشيف' : 'انقل للأرشيف';
   var del = $('ed-del'); del.hidden = !s; del.textContent = 'امسح الأغنية'; clearTimeout(ED.delArmed); ED.delArmed = 0;
   updateSearch();
   A.pause();
@@ -2246,6 +2297,7 @@ $('bk-in').addEventListener('change', function(){
           .map(function(l){ return l.k === 's' ? (Number(l.gap) > 0 ? {k:'s', x:l.x, gap:Number(l.gap)} : {k:'s', x:l.x}) : {k:'l', x:l.x, t:typeof l.t === 'number' ? l.t : null}; }),
         order:Number(x.order) || 0, offset:Number(x.offset) || 0, updatedAt:Number(x.updatedAt) || Date.now() };
       if (Number(x.dur) > 0) song.dur = Number(x.dur);
+      if (x.arch) song.arch = true;
       if (Number(x.tr) >= -6 && Number(x.tr) <= 6 && Number(x.tr)) song.tr = Math.round(Number(x.tr));
       var cur = byId(x.id);
       if (!cur) { S.songs.push(song); add++; }
