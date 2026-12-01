@@ -16,7 +16,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- build 20261201-151723 -->
+<!-- build 20261201-153353 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <style>
@@ -322,6 +322,7 @@ a.btn{text-decoration:none}
   </div>
   <p class="foot" id="lib-foot"></p>
   <div class="lib-btns" id="lib-backup" hidden>
+    <button class="btn" id="lyr-all" type="button">هات كلمات الأغاني اللي ناقصة</button>
     <button class="btn" id="bk-out" type="button">خد نسخة احتياطية</button>
     <label class="btn" for="bk-in">رجّع نسخة احتياطية</label>
     <input id="bk-in" class="vh" type="file" accept=".json,application/json">
@@ -357,7 +358,8 @@ a.btn{text-decoration:none}
     <div class="fld"><span><label for="f-lyrics">الكلمات</label></span>
       <textarea id="f-lyrics" dir="auto" spellcheck="false"></textarea>
       <small>كل جملة غنائية في سطر لوحدها. للتكرار اكتب ×2 في آخر السطر، أو [لازمة ×2] عشان المقطع كله يتكرر. ولفاصل الموسيقى اكتب مدته بالثواني: [موسيقى 20ث]. «توزيع تقريبي للتوقيت» بيوزّع السطور على طول الأغنية لوحده وإنت تظبط بعدها. ولو معاك كلمات بتوقيتها (صيغة LRC) الصقها زي ما هي.</small>
-      <div><a class="btn" id="f-search" target="_blank" rel="noopener" href="https://www.google.com/search?q=">دوّر على الكلمات في جوجل</a></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px"><button class="btn" id="f-lyr" type="button">هات الكلمات لوحدك</button><a class="btn" id="f-search" target="_blank" rel="noopener" href="https://www.google.com/search?q=">دوّر على الكلمات في جوجل</a></div>
+      <small id="f-lyr-note" hidden><span id="f-lyr-from" dir="auto"></span> <button class="btn ghost" id="f-lyr-next" type="button" hidden></button></small>
     </div>
     <div class="ed-actions">
       <button class="btn primary" type="submit" id="ed-save-sync">حفظ ومزامنة</button>
@@ -1978,10 +1980,10 @@ function move(songs, i, d){
 }
 
 /* ---------- editor ---------- */
-var ED = { id:null, file:null, delArmed:0 };
+var ED = { id:null, file:null, delArmed:0, lyr:null, lyrArm:0 };
 function openEdit(id){
   var s = id ? byId(id) : null;
-  ED.id = s ? s.id : null; ED.file = null;
+  ED.id = s ? s.id : null; ED.file = null; ED.lyr = null; clearTimeout(ED.lyrArm); ED.lyrArm = 0; $('f-lyr-note').hidden = true;
   $('ed-title').textContent = s ? 'تعديل الأغنية' : 'أغنية جديدة';
   $('f-title').value = s ? (s.title || '') : '';
   $('f-artist').value = s ? (s.artist || '') : '';
@@ -2264,6 +2266,101 @@ function netNames(list){
     toast(countLabel(fixed) + ' اتظبط اسمها من الإنترنت' + (guess ? ' — راجع المطرب اللي جنبه علامة ؟' : ''), 5000);
   });
 }
+/* ---------- lyrics: looked up on this device in LRCLIB, a free public lyrics database, and put in the song for the
+   user to check. Nothing is bundled with the app. ---------- */
+function titleSame(title){
+  function skel(x){ return phSquash(String(x || '').split(/[^\p{L}\p{N}'’]+/u).map(function(w){ return phonWord(w); }).join('')); }
+  function plain(x){ return norm(x).replace(/ /g, ''); }
+  var want = skel(title), wantP = plain(title);
+  if (want.length < 3 && wantP.length < 4) return null;
+  var same = function(x){
+    var p = plain(x);
+    if (!p) return false;
+    if (p === wantP || (wantP.length >= 6 && phDist(p, wantP, 1) <= 1)) return true;
+    var max = want.length >= 12 ? 2 : want.length >= 7 ? 1 : 0;
+    return want.length >= 3 && phDist(skel(x), want, max) <= max;
+  };
+  same.skel = skel;
+  return same;
+}
+var LYR = { busy:false };
+function lyrWait(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
+function lyrAsk(q){
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 9000);
+  return fetch('https://lrclib.net/api/search?q=' + encodeURIComponent(q), ctl ? { signal:ctl.signal } : undefined)
+    .then(function(r){ return r.json(); })
+    .then(function(d){ clearTimeout(timer); if (!Array.isArray(d)) throw new Error('busy'); return d; },
+      function(e){ clearTimeout(timer); throw e; });
+}
+function artistOnly(a){ return String(a || '').split('·')[0].replace(/[؟?]/g, '').trim(); }
+/* Every version of the song found there, best first: our singer, Arabic letters, a length like our track. The timing
+   only comes along when the lengths agree, otherwise it would be timing for a different recording. */
+function lyrFind(title, artist, dur, gap){
+  var same = titleSame(title);
+  if (!same || typeof fetch !== 'function') return Promise.resolve([]);
+  var who = artistOnly(artist), cat = catalog();
+  var canon = who ? nameFind(nameToks(who), cat.artists) : null, whoK = who ? same.skel(who) : '';
+  function pick(list){
+    var out = [], seen = {};
+    list.forEach(function(x, n){
+      if (!x || x.instrumental) return;
+      var raw = String(x.trackName || '');
+      var ar = (raw.match(/[؀-ۿ][؀-ۿ\s]*/g) || []).some(function(a){ return same(a.trim()); });
+      var la = raw.replace(/[؀-ۿ]+/g, ' ').replace(/\s*[\(\[\{].*$/, '').replace(/\s+[-–—]\s.*$/, '')
+        .replace(/\s+(?:feat|ft)\.?\s.*$/i, '').replace(/[\s\-–—]+$/, '').trim();
+      if (!ar && !(la && same(la))) return;
+      var timed = String(x.syncedLyrics || '').trim(), plain = String(x.plainLyrics || '').trim();
+      if (!plain) plain = timed.replace(/^\s*(?:\[[^\]]*\]\s*)+/gm, '').trim();
+      if (!plain) return;
+      var an = String(x.artistName || '').trim(), k = nameFind(nameToks(an), cat.artists), len = Number(x.duration) || 0;
+      var mine = !!who && (!!(canon && k && k.name === canon.name) || (!!whoK && same.skel(an) === whoK));
+      var isAr = /[؀-ۿ]/.test(plain), off = (dur && len) ? Math.abs(len - dur) : 999;
+      out.push({ title:raw, artist:k ? k.name : an, len:len, timed:(timed && off <= 12) ? timed : '', plain:plain, mine:mine, ar:isAr,
+        score:(mine ? 100 : 0) + (isAr ? 40 : 0) + (timed ? 6 : 0) + (off <= 5 ? 30 : off <= 12 ? 22 : off <= 40 ? 8 : 0) - n * 0.1 });
+    });
+    out.sort(function(a, b){ return b.score - a.score; });
+    return out.filter(function(c){ var key = c.artist + '|' + c.plain.length; if (seen[key]) return false; seen[key] = 1; return true; });
+  }
+  return lyrAsk(who ? title + ' ' + who : title).then(function(d){
+    var got = pick(d);
+    if (got.length || !who) return got;
+    return lyrWait(gap || 0).then(function(){ return lyrAsk(title); }).then(pick);
+  });
+}
+/* Songs with no words yet, one at a time and unhurried (the database is a shared free service). A song only gets words
+   by itself when they are in Arabic and from its own singer; anything less sure waits for the button in the editor. */
+function lyrBatch(ids, quiet, tick){
+  if (LYR.busy) return Promise.resolve(null);
+  LYR.busy = true;
+  var done = 0, miss = 0, asked = 0, stopped = false, p = Promise.resolve();
+  ids.forEach(function(id, n){
+    p = p.then(function(){
+      var s = byId(id);
+      if (tick) tick(n + 1, ids.length);
+      if (stopped || !s || (s.lines && s.lines.length)) return;
+      return lyrWait(asked++ ? 3500 : 0).then(function(){ return lyrFind(s.title, s.artist, s.dur, 1500); }).then(function(list){
+        var c = list[0], cur = byId(id);
+        if (!cur || (cur.lines && cur.lines.length)) return;
+        if (!c || !c.ar || (artistOnly(cur.artist) && !c.mine)) { miss++; return; }
+        var copy = JSON.parse(JSON.stringify(cur));
+        copy.lines = parseLyrics(c.timed || c.plain, null);
+        if (!copy.lines.length) { miss++; return; }
+        done++;
+        return saveSong(copy, true);
+      }, function(){ stopped = true; });
+    });
+  });
+  return p.then(function(){
+    LYR.busy = false;
+    if (done) { renderLib(); if (S.drive) driveKick(1500); }
+    if (quiet) { if (done) toast('اتجابت كلمات ' + countLabel(done) + ' لوحدها — راجعها قبل ما تغنّي بيها', 5000); }
+    else if (stopped && !done) toast('موقع الكلمات مش بيرد دلوقتي — جرّب كمان شوية', 5000);
+    else toast((done ? 'اتجابت كلمات ' + countLabel(done) : 'مالقيتش كلمات مضمونة لأي أغنية') +
+      (miss ? ' · ' + miss + ' محتاجة تفتحها وتدوس «هات الكلمات»' : '') + (stopped ? ' · الموقع وقف يرد، كمّل بعد شوية' : ''), 6000);
+    return { done:done, miss:miss, stopped:stopped };
+  });
+}
 function isAudio(f){
   return /^audio\//.test(f.type || '') || /\.(mp3|m4a|wav|ogg|oga|aac|flac|opus|wma)$/i.test(f.name || '');
 }
@@ -2272,7 +2369,7 @@ function importFiles(files){
   var list = Array.prototype.slice.call(files || []).filter(isAudio), made = 0, linked = 0, same = 0, fresh = 0;
   if (!list.length) { toast('مفيش ملفات موسيقى في اللي اخترته'); return; }
   var order = S.songs.reduce(function(m, x){ return Math.max(m, x.order || 0); }, 0);
-  var p = Promise.resolve(), used = {}, named = 0, unsure = [];
+  var p = Promise.resolve(), used = {}, named = 0, unsure = [], born = [];
   list.forEach(function(f){
     p = p.then(function(){
       var name = cleanName(f) || 'أغنية بدون اسم', key = norm(name), hit = null;
@@ -2293,7 +2390,7 @@ function importFiles(files){
       }
       var sn = autoName(f.name);
       var song = { id:newId(), title:sn.title || name, file:f.name, artist:sn.artist, lines:[], offset:0, order:++order };
-      used[song.id] = true; made++;
+      used[song.id] = true; made++; born.push(song.id);
       if (sn.known) named++; else unsure.push({ id:song.id, title:song.title, artist:song.artist });
       return audioPut(song.id, f).then(function(){ return saveSong(song, true); });
     });
@@ -2306,7 +2403,7 @@ function importFiles(files){
     if (fresh) parts.push(fresh + ' اتحدّث');
     if (same) parts.push(same + ' موجود قبل كده');
     toast(parts.join(' · '));
-    if (unsure.length) setTimeout(function(){ netNames(unsure); }, 2500);
+    if (born.length) setTimeout(function(){ netNames(unsure).then(function(){ return lyrWait(1500); }).then(function(){ lyrBatch(born, true); }); }, 2500);
   });
 }
 $('lib-files').addEventListener('change', function(){ var fs = this.files; importFiles(fs); this.value = ''; });
@@ -2320,6 +2417,15 @@ function updateSearch(){
 $('f-title').addEventListener('input', updateSearch);
 $('f-artist').addEventListener('input', updateSearch);
 $('btn-new').addEventListener('click', function(){ openEdit(null); });
+$('lyr-all').addEventListener('click', function(){
+  var b = this, ids = sorted().filter(function(x){ return !x.arch && !(x.lines && x.lines.length); }).map(function(x){ return x.id; });
+  if (!ids.length) { toast('كل الأغاني ليها كلمات'); return; }
+  if (LYR.busy) { toast('شغال بجيب الكلمات…'); return; }
+  b.disabled = true;
+  lyrBatch(ids, false, function(n, all){ b.textContent = 'بجيب الكلمات… (' + n + ' من ' + all + ')'; }).then(function(){
+    b.disabled = false; b.textContent = 'هات كلمات الأغاني اللي ناقصة';
+  });
+});
 $('ed-back').addEventListener('click', function(){ show('lib'); });
 $('ed-form').addEventListener('submit', function(e){ e.preventDefault(); saveEdit(true); });
 $('ed-save').addEventListener('click', function(){ saveEdit(false); });
@@ -2365,6 +2471,38 @@ $('f-audio').addEventListener('change', function(){
     if (sn.artist && !$('f-artist').value.trim()) $('f-artist').value = sn.artist;
     updateSearch();
   }
+});
+/* «هات الكلمات»: the best version found goes into the box, with where it came from; «نسخة تانية» walks through the rest */
+function lyrShow(){
+  var L = ED.lyr, c = L.list[L.i], nx = $('f-lyr-next');
+  $('f-lyrics').value = c.timed || c.plain;
+  $('f-lyr-from').textContent = 'من قاعدة LRCLIB: ' + [c.artist, c.title, c.len ? fmt(c.len) : ''].filter(Boolean).join(' · ') +
+    (c.timed ? ' · جاية بتوقيتها' : ' · من غير توقيت') + '. راجعها واحفظ.';
+  nx.hidden = L.list.length < 2; nx.textContent = 'نسخة تانية (' + (L.i + 1) + ' من ' + L.list.length + ')';
+  $('f-lyr-note').hidden = false;
+}
+$('f-lyr').addEventListener('click', function(){
+  var b = this, t = $('f-title').value.trim(), s = ED.id ? byId(ED.id) : null;
+  if (!t) { toast('اكتب اسم الأغنية الأول'); return; }
+  if ($('f-lyrics').value.trim() && !ED.lyr && !ED.lyrArm) {
+    ED.lyrArm = setTimeout(function(){ ED.lyrArm = 0; }, 5000);
+    toast('في كلمات مكتوبة — دوس تاني لو عايز تبدّلها', 4000); return;
+  }
+  clearTimeout(ED.lyrArm); ED.lyrArm = 0;
+  b.disabled = true; b.textContent = 'بدوّر…';
+  lyrFind(t, $('f-artist').value, s && !ED.file ? s.dur : 0).then(function(list){
+    b.disabled = false; b.textContent = 'هات الكلمات لوحدك';
+    if (!list.length) { toast('مالقيتش كلمات الأغنية دي — جرّب زرار جوجل أو اكتبها', 5000); return; }
+    ED.lyr = { list:list, i:0 }; lyrShow();
+    toast(list[0].timed ? 'الكلمات جت بتوقيتها — راجعها' : 'الكلمات جت — راجعها وزامنها');
+  }, function(){
+    b.disabled = false; b.textContent = 'هات الكلمات لوحدك';
+    toast('موقع الكلمات مش بيرد دلوقتي — جرّب كمان شوية', 5000);
+  });
+});
+$('f-lyr-next').addEventListener('click', function(){
+  if (!ED.lyr) return;
+  ED.lyr.i = (ED.lyr.i + 1) % ED.lyr.list.length; lyrShow();
 });
 /* «صحّح الاسم»: the same automatic naming, on demand, for a song that's already here or a name typed by hand */
 $('f-fix').addEventListener('click', function(){
