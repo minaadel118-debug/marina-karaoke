@@ -1,5 +1,5 @@
 // Keeps the app opening with no internet. Same-site files: fresh copy when online, saved copy when offline.
-const V = 'mk-20261201-145320';
+const V = 'mk-20261201-151723';
 const SHELL = ['./', './index.html', './config.js', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

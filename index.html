@@ -16,7 +16,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- build 20261201-145320 -->
+<!-- build 20261201-151723 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <style>
@@ -345,6 +345,7 @@ a.btn{text-decoration:none}
       <input id="f-title" type="text" autocomplete="off" dir="auto"></label>
     <label class="fld"><span>المطرب أو ملاحظة <small>(اختياري)</small></span>
       <input id="f-artist" type="text" autocomplete="off" dir="auto"></label>
+    <div><button class="btn ghost" id="f-fix" type="button">صحّح الاسم والمطرب لوحدك</button></div>
     <div class="fld"><span>ملف الموسيقى</span>
       <div class="file">
         <label class="btn" for="f-audio">اختار ملف</label>
@@ -2034,6 +2035,235 @@ function smartName(fileName){
     .filter(function(x){ return /[\p{L}\p{N}]/u.test(x); });
   return { title:parts[0] || base, artist:parts[1] || '' };
 }
+/* ---------- automatic names: a built-in list of well-known songs and singers, matched by sound so
+   "7elwa ya balady", "Helwa Ya Baladi" and «حلوه يا بلدى» all land on the same entry ---------- */
+var CAT_ARTISTS = "أم كلثوم=كوكب الشرق,umm kulthum,oum kalthoum\nمحمد عبد الوهاب=عبد الوهاب\nعبد الحليم حافظ=عبد الحليم,حليم,العندليب\nفريد الأطرش\nأسمهان\nليلى مراد\nشادية\nنجاة الصغيرة=نجاة,nagat,najat\nوردة=وردة الجزائرية\nفايزة أحمد\nصباح\nفيروز\nوديع الصافي\nصباح فخري\nناظم الغزالي\nسيد درويش\nمحمد فوزي\nمحمد قنديل\nكارم محمود\nمحمد رشدي\nمحرم فؤاد\nمحمد عبد المطلب\nشريفة فاضل\nعفاف راضي\nميادة الحناوي\nسميرة سعيد\nلطيفة\nأصالة=أصالة نصري\nأنغام\nشيرين=شيرين عبد الوهاب\nآمال ماهر\nريهام عبد الحكيم\nمي فاروق\nنانسي عجرم\nإليسا\nنوال الزغبي\nماجدة الرومي\nجوليا بطرس\nكاظم الساهر\nجورج وسوف\nملحم بركات\nوائل كفوري\nراغب علامة\nعاصي الحلاني\nصابر الرباعي\nلطفي بوشناق\nذكرى\nعمرو دياب\nمحمد منير=منير\nهاني شاكر\nمدحت صالح\nعلي الحجار\nمحمد الحلو\nمحمد ثروت\nمصطفى قمر\nهشام عباس\nحميد الشاعري\nمحمد فؤاد\nإيهاب توفيق\nتامر حسني\nمحمد حماقي=حماقي\nرامي صبري\nتامر عاشور\nأحمد سعد\nبهاء سلطان\nمحمود العسيلي\nحسين الجسمي\nراشد الماجد\nعبد المجيد عبد الله\nمحمد عبده\nطلال مداح\nكارول سماحة\nسعد لمجرد\nداليدا\nعايدة الأيوبي\nحنان ماضي\nأنوشكا\nسيمون\nحكيم\nأحمد عدوية\nخالد سليم\nوائل جسار\nمروان خوري\nفضل شاكر\nيارا\nنجوى كرم\nماجد المهندس\nعبد الرحمن محمد\nكايروكي\nمسار إجباري\nوسط البلد\nأبو\nحمزة نمرة\nدنيا سمير غانم\nمحمد محسن\nسعاد ماسي\nالشيخ إمام\nسعاد حسني\nهدى سلطان\nنور الهدى\nعزيزة جلال\nمحمد العزبي\nنجاح سلام\nياسمين الخيام\nإيمان البحر درويش\nمحمد محيي\nبلقيس\nأحلام\nهيفاء وهبي\nياسمين علي";
+var CAT_SONGS = "إنت عمري|أم كلثوم\nالأطلال|أم كلثوم\nألف ليلة وليلة|أم كلثوم\nسيرة الحب|أم كلثوم\nأمل حياتي|أم كلثوم\nفكروني|أم كلثوم\nبعيد عنك|أم كلثوم\nهذه ليلتي|أم كلثوم\nدارت الأيام|أم كلثوم\nالحب كله|أم كلثوم\nأغدًا ألقاك|أم كلثوم\nحب إيه|أم كلثوم\nللصبر حدود|أم كلثوم\nليلة حب|أم كلثوم\nيا مسهرني|أم كلثوم\nأنساك|أم كلثوم\nهو صحيح الهوى غلاب|أم كلثوم\nلسه فاكر|أم كلثوم\nحيرت قلبي معاك|أم كلثوم\nأقبل الليل|أم كلثوم\nرق الحبيب|أم كلثوم\nغني لي شوي شوي|أم كلثوم\nعلى بلد المحبوب|أم كلثوم\nأنا في انتظارك|أم كلثوم\nالحب كده|أم كلثوم\nأروح لمين|أم كلثوم\nحسيبك للزمن|أم كلثوم\nمن أجل عينيك|أم كلثوم\nاسأل روحك|أم كلثوم\nالقلب يعشق كل جميل|أم كلثوم\nجددت حبك ليه|أم كلثوم\nعودت عيني|أم كلثوم\nهجرتك|أم كلثوم\nيا ظالمني|أم كلثوم\nشمس الأصيل|أم كلثوم\nثورة الشك|أم كلثوم\nمصر التي في خاطري|أم كلثوم\nأهواك|عبد الحليم حافظ\nجانا الهوى|عبد الحليم حافظ\nزي الهوا|عبد الحليم حافظ\nقارئة الفنجان|عبد الحليم حافظ\nموعود|عبد الحليم حافظ\nسواح|عبد الحليم حافظ\nعلى حسب وداد قلبي|عبد الحليم حافظ\nحاول تفتكرني|عبد الحليم حافظ\nأي دمعة حزن لا|عبد الحليم حافظ\nنبتدي منين الحكاية|عبد الحليم حافظ\nفاتت جنبنا|عبد الحليم حافظ\nرسالة من تحت الماء|عبد الحليم حافظ\nمداح القمر|عبد الحليم حافظ\nالتوبة|عبد الحليم حافظ\nأول مرة تحب يا قلبي|عبد الحليم حافظ\nبتلوموني ليه|عبد الحليم حافظ\nفي يوم في شهر في سنة|عبد الحليم حافظ\nحبك نار|عبد الحليم حافظ\nصافيني مرة|عبد الحليم حافظ\nعلى قد الشوق|عبد الحليم حافظ\nأنا لك على طول|عبد الحليم حافظ\nبحلم بيك|عبد الحليم حافظ\nجبار|عبد الحليم حافظ\nكامل الأوصاف|عبد الحليم حافظ\nلست قلبي|عبد الحليم حافظ\nيا خلي القلب|عبد الحليم حافظ\nظلموه|عبد الحليم حافظ\nتخونوه|عبد الحليم حافظ\nحكاية شعب|عبد الحليم حافظ\nصورة|عبد الحليم حافظ\nأحلف بسماها|عبد الحليم حافظ\nعدى النهار|عبد الحليم حافظ\nأسمر يا أسمراني|عبد الحليم حافظ\nالهوى هوايا|عبد الحليم حافظ\nنعم يا حبيبي نعم|عبد الحليم حافظ\nمشيت على الأشواك|عبد الحليم حافظ\nبأمر الحب|عبد الحليم حافظ\nيا قلبي خبي|عبد الحليم حافظ\nبالأحضان|عبد الحليم حافظ\nكل ده كان ليه|محمد عبد الوهاب\nيا مسافر وحدك|محمد عبد الوهاب\nجفنه علم الغزل|محمد عبد الوهاب\nالجندول|محمد عبد الوهاب\nكليوباترا|محمد عبد الوهاب\nالنهر الخالد|محمد عبد الوهاب\nمن غير ليه|محمد عبد الوهاب\nيا وابور قولي|محمد عبد الوهاب\nخايف أقول اللي في قلبي|محمد عبد الوهاب\nبلاش تبوسني في عينيا|محمد عبد الوهاب\nمضناك جفاه مرقده|محمد عبد الوهاب\nهان الود|محمد عبد الوهاب\nأحب عيشة الحرية|محمد عبد الوهاب\nعاشق الروح|محمد عبد الوهاب\nحكيم عيون|محمد عبد الوهاب\nيا جارة الوادي|محمد عبد الوهاب\nسألوني الناس|فيروز\nأنا لحبيبي|فيروز\nحبيتك بالصيف|فيروز\nنسم علينا الهوى|فيروز\nكيفك إنت|فيروز\nزهرة المدائن|فيروز\nسألتك حبيبي|فيروز\nأعطني الناي وغني|فيروز\nبكتب اسمك يا حبيبي|فيروز\nشايف البحر شو كبير|فيروز\nيا مرسال المراسيل|فيروز\nطيري يا طيارة|فيروز\nحبيتك تنسيت النوم|فيروز\nالبوسطة|فيروز\nصباح ومسا|فيروز\nوحدن|فيروز\nبحبك يا لبنان|فيروز\nلبيروت|فيروز\nشادي|فيروز\nآخر أيام الصيفية|فيروز\nسهر الليالي|فيروز\nنحنا والقمر جيران|فيروز\nبعدك على بالي|فيروز\nإيه في أمل|فيروز\nمصر عادت شمسك الذهب|فيروز\nبتونس بيك|وردة\nفي يوم وليلة|وردة\nحرمت أحبك|وردة\nأكدب عليك|وردة\nلولا الملامة|وردة\nالعيون السود|وردة\nخليك هنا|وردة\nوحشتوني|وردة\nاسمعوني|وردة\nأوقاتي بتحلو|وردة\nلعبة الأيام|وردة\nحلوة بلادي السمرا|وردة\nعيون القلب|نجاة الصغيرة\nأنا بعشق البحر|نجاة الصغيرة\nساكن قصادي|نجاة الصغيرة\nلا تكذبي|نجاة الصغيرة\nأيظن|نجاة الصغيرة\nماذا أقول له|نجاة الصغيرة\nالقريب منك بعيد|نجاة الصغيرة\nمتى ستعرف كم أهواك|نجاة الصغيرة\nأما براوة|نجاة الصغيرة\nإلا إنت|نجاة الصغيرة\nفي وسط الطريق|نجاة الصغيرة\nشكل تاني|نجاة الصغيرة\nأسألك الرحيلا|نجاة الصغيرة\nيا حبيبتي يا مصر|شادية\nإن راح منك يا عين|شادية\nغاب القمر يا ابن عمي|شادية\nسيد الحبايب|شادية\nمكسوفة|شادية\nيا دبلة الخطوبة|شادية\nخلاص مسافر|شادية\nقولوا لعين الشمس|شادية\nست الحبايب|فايزة أحمد\nأنا قلبي إليك ميال|فايزة أحمد\nيا أما القمر على الباب|فايزة أحمد\nتمر حنة|فايزة أحمد\nأنا قلبي دليلي|ليلى مراد\nاتمخطري يا خيل|ليلى مراد\nالدنيا غنوة|ليلى مراد\nحبيب الروح|ليلى مراد\nأبجد هوز|ليلى مراد\nالحب جميل|ليلى مراد\nيا رايحين للنبي الغالي|ليلى مراد\nليه خلتني أحبك|ليلى مراد\nيا حبيبي تعالى الحقني|أسمهان\nليالي الأنس في فيينا|أسمهان\nإمتى حتعرف|أسمهان\nدخلت مرة في جنينة|أسمهان\nالربيع|فريد الأطرش\nأول همسة|فريد الأطرش\nجميل جمال|فريد الأطرش\nيا زهرة في خيالي|فريد الأطرش\nنورا نورا|فريد الأطرش\nقلبي ومفتاحه|فريد الأطرش\nحكاية غرامي|فريد الأطرش\nبنادي عليك|فريد الأطرش\nزمان يا حب|فريد الأطرش\nيا عوازل فلفلوا|فريد الأطرش\nأهو ده اللي صار|سيد درويش\nأنا هويت|سيد درويش\nزوروني كل سنة مرة|سيد درويش\nالحلوة دي|سيد درويش\nطلعت يا محلى نورها|سيد درويش\nسالمة يا سلامة|سيد درويش\nقوم يا مصري|سيد درويش\nيا بلح زغلول|سيد درويش\nخفيف الروح|سيد درويش\nالبحر بيضحك ليه|الشيخ إمام\nماما زمانها جاية|محمد فوزي\nذهب الليل|محمد فوزي\nتملي في قلبي|محمد فوزي\nمال القمر ماله|محمد فوزي\nحبيبي وعينيا|محمد فوزي\nقلبي ما يشبهنيش|محمد منير\nالليلة يا سمرا|محمد منير\nشبابيك|محمد منير\nعلي صوتك|محمد منير\nحدوتة مصرية|محمد منير\nسو يا سو|محمد منير\nيونس|محمد منير\nلو بطلنا نحلم نموت|محمد منير\nفي عشق البنات|محمد منير\nإزاي|محمد منير\nالكون كله بيدور|محمد منير\nعنقود العنب|محمد منير\nأشكي لمين|محمد منير\nشجر الليمون|محمد منير\nنعناع الجنينة|محمد منير\nتملي معاك|عمرو دياب\nنور العين|عمرو دياب\nليلي نهاري|عمرو دياب\nقمرين|عمرو دياب\nوهي عاملة إيه|عمرو دياب\nأنا عايش|عمرو دياب\nالعالم الله|عمرو دياب\nراجعين|عمرو دياب\nميال|عمرو دياب\nشوقنا|عمرو دياب\nعودوني|عمرو دياب\nخليك فاكرني|عمرو دياب\nالليلة دي|عمرو دياب\nبرج الحوت|عمرو دياب\nسيدي وصالك|أنغام\nراحت ليالي|أنغام\nعمري معاك|أنغام\nبتحب مين|أنغام\nليه سبتها|أنغام\nحالة خاصة جدًا|أنغام\nياريتك فاهمني|أنغام\nشنطة سفر|أنغام\nفي الركن البعيد الهادي|أنغام\nآه يا ليل|شيرين\nصبري قليل|شيرين\nجرح تاني|شيرين\nلازم أعيش|شيرين\nكتر خيري|شيرين\nمشاعر|شيرين\nالوتر الحساس|شيرين\nخاصمت النوم|شيرين\nأكتر|أصالة\nيا مجنون|أصالة\nسامحتك|أصالة\nشخصية عنيدة|أصالة\nزيديني عشقًا|كاظم الساهر\nأنا وليلى|كاظم الساهر\nهل عندك شك|كاظم الساهر\nقولي أحبك|كاظم الساهر\nمدرسة الحب|كاظم الساهر\nكل عام وأنت حبيبتي|كاظم الساهر\nإني خيرتك فاختاري|كاظم الساهر\nالهوى سلطان|جورج وسوف\nكلام الناس|جورج وسوف\nطبيب جراح|جورج وسوف\nسلف ودين|جورج وسوف\nليل العاشقين|جورج وسوف\nلو نويت|جورج وسوف\nحلف القمر|جورج وسوف\nروحي يا نسمة|جورج وسوف\nكلمات|ماجدة الرومي\nاعتزلت الغرام|ماجدة الرومي\nخدني حبيبي|ماجدة الرومي\nمطرحك بقلبي|ماجدة الرومي\nكن صديقي|ماجدة الرومي\nطوق الياسمين|ماجدة الرومي\nأنا بعشقك|ميادة الحناوي\nالحب اللي كان|ميادة الحناوي\nكان يا ما كان|ميادة الحناوي\nنعمة النسيان|ميادة الحناوي\nقويني بيك|سميرة سعيد\nيوم ورا يوم|سميرة سعيد\nع البال|سميرة سعيد\nقال جاني بعد يومين|سميرة سعيد\nمش حتنازل عنك|سميرة سعيد\nمحصلش حاجة|سميرة سعيد\nحلوة يا بلدي|داليدا\nإن كنت غالي|عايدة الأيوبي\nبوابة الحلواني|علي الحجار\nعلى قد ما حبينا|علي الحجار\nعارفة|علي الحجار\nالمال والبنون|علي الحجار\nلما الشتا يدق البيبان|علي الحجار\nكوكب تاني|مدحت صالح\nكده برضه يا قمر|هاني شاكر\nعلي الضحكاية|هاني شاكر\nنسيانك صعب أكيد|هاني شاكر\nلسه بتسألي|هاني شاكر\nليالي الحلمية|محمد الحلو\nفيها حاجة حلوة|ريهام عبد الحكيم\n3 دقات|أبو ويسرا\nيا طبيب|أحمد سعد\nاختياراتي|أحمد سعد\nعليكي عيون|أحمد سعد\nوسع وسع|أحمد سعد\nبشرة خير|حسين الجسمي\nسر السعادة|حسين الجسمي\nستة الصبح|حسين الجسمي\nيمكن خير|رامي صبري\nقولوا لها|عبد الرحمن محمد وخالد برزنجي\nأصابك عشق|عبد الرحمن محمد\nالغزالة رايقة|محمد أسامة وكريم محمود عبد العزيز\nتعالى أدلعك|بهاء سلطان\nأخاصمك آه|نانسي عجرم\nآه ونص|نانسي عجرم\nيا طبطب وادلع|نانسي عجرم\nلون عيونك|نانسي عجرم\nإنت إيه|نانسي عجرم\nأجمل إحساس|إليسا\nبتمون|إليسا\nعبالي حبيبي|إليسا\nكرمالك|إليسا\nأسعد واحدة|إليسا\nيا غايب|فضل شاكر\nلو على قلبي|فضل شاكر\nقدك المياس|صباح فخري\nيا مال الشام|صباح فخري\nابعتلي جواب|صباح فخري\nردوا السلام|عفاف راضي\nهوا يا هوا|عفاف راضي\nيا حلو صبح|محمد قنديل\nتلات سلامات|محمد قنديل\nأمانة عليك يا ليل طول|كارم محمود\nسمرة يا سمرة|كارم محمود\nعدوية|محمد رشدي\nطاير يا هوا|محمد رشدي\nكعب الغزال|محمد رشدي\nرمضان جانا|محمد عبد المطلب\nساكن في حي السيدة|محمد عبد المطلب\nرمش عينه|محرم فؤاد\nحارة السقايين|شريفة فاضل\nإن كنت ناسي أفكرك|هدى سلطان\nيا واد يا تقيل|سعاد حسني\nالدنيا ربيع|سعاد حسني\nزي العسل|صباح\nساعات ساعات|صباح\nعيون بهية|محمد العزبي\nيا أغلى اسم في الوجود|نجاح سلام\nالمصريين أهمه|ياسمين الخيام\nاسلمي يا مصر|\nداري يا قلبي|حمزة نمرة";
+var NAME_JUNK = /^(?:music|only|final|marina|karaok\w*|with|lyrics?|instrumental|accompaniment|cover|classic|of|hd|hq|official|audio|video|mp3|wav|m4a|sndshps|copy|master|mix|track|version|new|tone|minus|one|mousica|musica|sharq|feat|ft|by|the|مارينا|[أا]غني[ةه])$/i;
+var PH_AR = {'ب':'B','پ':'B','ت':'T','ط':'T','ث':'T','ج':'G','غ':'G','چ':'G','گ':'G','ح':'H','ه':'H','خ':'H','د':'D','ض':'D','ذ':'Z','ز':'Z','ظ':'Z',
+  'ر':'R','س':'S','ص':'S','ش':'X','ف':'F','ڤ':'F','ق':'Q','ك':'K','ک':'K','ل':'L','م':'M','ن':'N'};
+var PH_LA = {b:'B',p:'B',t:'T',d:'D',g:'G',j:'G',h:'H',r:'R',z:'Z',s:'S',c:'K',k:'K',q:'K',l:'L',m:'M',n:'N',f:'F',v:'F',x:'KS',
+  '4':'X','5':'H','6':'T','7':'H','8':'G','9':'S'};
+function phSquash(k){ return k.replace(/(.)\1+/g, '$1'); }
+/* One word to its consonant skeleton. Vowels, hamza and ع go (people spell them every which way); ق stays as Q when raw. */
+function phonWord(w, raw){
+  w = String(w || '').toLowerCase().replace(/[ً-ٰٟـ]/g, '')
+    .replace(/[٠-٩]/g, function(d){ return String(d.charCodeAt(0) - 0x660); });
+  if (/^\d+$/.test(w)) return w.replace(/^0+(?=\d)/, '');
+  var out = '', i, c;
+  if (/[؀-ۿ]/.test(w)) {
+    w = w.replace(/ه$/, '');
+    for (i = 0; i < w.length; i++) { c = PH_AR[w[i]]; if (c) out += c; }
+    if (!raw) out = out.replace(/Q/g, 'K');
+  } else {
+    w = w.replace(/([a-z])\1+/g, '$1').replace(/sch|sh|ch/g, 'X').replace(/kh/g, 'H').replace(/gh/g, 'G').replace(/th/g, 'T')
+      .replace(/dh/g, 'Z').replace(/ph/g, 'F').replace(/dj/g, 'G').replace(/ck/g, 'K').replace(/c(?=[eiy])/g, 'S').replace(/([aeiouy])h$/, '$1');
+    for (i = 0; i < w.length; i++) { c = w[i]; out += (c >= 'A' && c <= 'Z') ? c : (PH_LA[c] || ''); }
+  }
+  return out;
+}
+var CAT = null;
+function catalog(){
+  if (CAT) return CAT;
+  /* every way the same words get typed: ق said or swallowed, a closing ح written as "h" and lost, ة sounded as "t" mid-phrase, tanween spelt out as "an" */
+  function forms(text, keepQ){
+    var base = String(text).split(/\s+/).map(function(x){
+      var bare = x.replace(/[\u064B-\u065F\u0670\u0640]/g, '');
+      return { k:phonWord(x, true), h:/ح$/.test(bare), t:/ة$/.test(bare), an:/\u064B/.test(x), n:norm(x) };
+    }), out = [], first = -1, last = -1;
+    base.forEach(function(b, n){ if (b.k) { if (first < 0) first = n; last = n; } });
+    if (first < 0) return out;
+    var nrm = base.slice(first, last + 1).map(function(b){ return b.n; }).join(' ');
+    (keepQ ? ['K'] : ['K', '']).forEach(function(q){ [0, 1].forEach(function(dropH){ [0, 1].forEach(function(tt){ [0, 1].forEach(function(an){
+      var r = base.map(function(b, n){
+        var k = b.k.replace(/Q/g, q);
+        if (dropH && b.h) k = k.replace(/H$/, '');
+        if (tt && b.t && n < last) k += 'T';
+        if (an && b.an) k += 'N';
+        return k;
+      }).join('');
+      if (r && !out.some(function(o){ return o.r === r; })) out.push({ r:r, k:phSquash(r), n:nrm, nj:nrm.replace(/ /g, ''), ar:/[\u0600-\u06FF]/.test(nrm) });
+    }); }); }); });
+    return out;
+  }
+  var artists = [], songs = [];
+  CAT_ARTISTS.split('\n').forEach(function(line){
+    if (!line) return;
+    var p = line.split('='), name = p[0];
+    [name].concat(p[1] ? p[1].split(',') : []).forEach(function(n){
+      forms(n, true).forEach(function(f){ f.name = name; artists.push(f); });
+    });
+  });
+  CAT_SONGS.split('\n').forEach(function(line){
+    if (!line) return;
+    var p = line.split('|');
+    forms(p[0]).forEach(function(f){ f.title = p[0]; f.artist = p[1] || ''; songs.push(f); });
+  });
+  return (CAT = { artists:artists, songs:songs });
+}
+function phDist(a, b, max){
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  var prev = [], cur, i, j;
+  for (j = 0; j <= b.length; j++) prev[j] = j;
+  for (i = 1; i <= a.length; i++) {
+    cur = [i];
+    for (j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+function nameTags(t){
+  t = t.replace(/كاريوك[يى]\s+عربي|كاريوك[يى]|كاراوك[يى]|موسيق[ىي]\s+فقط|موسيق[ىي]\s+بدون\s+(?:غناء|صوت)|بدون\s+(?:غناء|صوت)|مع\s+الكلمات|بالكلمات/g, ' ');
+  return t.replace(/\b(?:karaok[yei]|karaoké|with\s+lyrics|lyrics|music\s+only|instrumental|accompaniment|minus\s+one|official|audio|video|hd|hq)\b/gi, ' ');
+}
+function nameToks(text){
+  var t = nameTags(cleanStr(String(text || '').replace(/3['’`_](?=[a-z])/gi, 'gh').replace(/7['’`](?=[a-z])/gi, 'kh')));
+  var hasAr = /[\u0600-\u06FF]/.test(t), seg = 0, toks = [];
+  /* plainly an English name: only a long, exact hit may rename it */
+  toks.en = !hasAr && /(?:^|[^a-z])(?:the|you|your|my|it|is|to|and|love|will|for|this|that|are|was|like|heart|don'?t|can'?t|i'?m)(?:[^a-z]|$)/i.test(t);
+  t = t.replace(/\s[-–—]+\s|[|#()\[\]{}،,;:]|\s[-–—]+$|^[-–—]+\s/g, ' | ');
+  t.split(/\s+/).forEach(function(w){
+    if (w === '|') { seg++; return; }
+    w.split(/[-_.·~+&]+/).forEach(function(x){
+      x = x.replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+      if (!x) return;
+      var lead = !toks.length || toks[toks.length - 1].seg !== seg;
+      if (NAME_JUNK.test(x) || (hasAr && /^[A-Za-z]/.test(x))) { seg++; return; }
+      /* a number after the first word is a take or version number ("... 02"), or the tail of a letter-digit like 3'a */
+      toks.push({ x:x, k:(/^[\d٠-٩]+$/.test(x) && !lead) ? '' : phonWord(x), a:norm(x), ar:/[\u0600-\u06FF]/.test(x), seg:seg, used:false });
+    });
+  });
+  return toks;
+}
+/* Best entry of `list` found as a run of neighbouring words. A long skeleton is trusted anywhere in the name. A short one
+   is too easy to hit by accident, so it has to fill its whole stretch of the name, or `confirm` has to say the singer agrees;
+   and two entries that sound alike are left alone rather than guessed between. */
+function nameFind(toks, list, confirm){
+  var best = null, i, j, n = toks.length;
+  function edge(at, step){
+    while (at >= 0 && at < n && toks[at].seg === toks[i].seg && !toks[at].used && !toks[at].k) at += step;
+    return at < 0 || at >= n || toks[at].seg !== toks[i].seg || toks[at].used;
+  }
+  for (i = 0; i < n; i++) {
+    if (toks[i].used || !toks[i].k) continue;
+    var r = '', txt = [], allAr = true;
+    for (j = i; j < n && j < i + 10; j++) {
+      if (toks[j].used || toks[j].seg !== toks[i].seg) break;
+      txt.push(toks[j].a);
+      if (!toks[j].k) continue;
+      r += toks[j].k; if (!toks[j].ar) allAr = false;
+      var key = phSquash(r), spanN = txt.join(' '), whole = edge(i - 1, -1) && edge(j + 1, 1);
+      for (var e = 0; e < list.length; e++) {
+        var it = list[e], score = 0;
+        /* Arabic against Arabic can be held to the letters themselves, not just the sound */
+        if (allAr && it.ar && it.n !== spanN) { var lim = it.nj.length >= 8 ? 2 : 1; if (phDist(it.nj, txt.join(''), lim) > lim) continue; }
+        if (it.n === spanN) {
+          if (it.n.indexOf(' ') < 0 && !whole && !(confirm && confirm(it))) continue;
+          score = 2000 + r.length;
+        } else if (it.k === key) {
+          var ok = !!(confirm && confirm(it));
+          if (key.length < 5 && !(it.r === r && r.length >= 5)) {
+            if (it.r !== r || toks.en) continue;
+            if (r.length >= 3 ? !(whole || ok) : !(whole && ok)) continue;
+          }
+          score = 1000 + key.length * 10 + (it.r === r ? 1 : 0) + (ok ? 5 : 0);
+        } else if (it.k.length >= (allAr ? 6 : 7) && key.length >= 5 && !toks.en) {
+          var max = it.k.length >= 12 ? 2 : 1, d = phDist(it.k, key, max);
+          if (d > max) continue;
+          score = 500 + it.k.length * 10 - d * 15;
+        } else continue;
+        var label = it.title || it.name;
+        if (!best || score > best.score) best = { it:it, i:i, j:j, score:score, label:label, tie:false };
+        else if (score === best.score && label !== best.label) best.tie = true;
+      }
+    }
+  }
+  if (!best || (best.tie && best.score < 2000)) return null;
+  for (i = best.i; i <= best.j; i++) toks[i].used = true;
+  return best.it;
+}
+/* { title, artist, known }: known means the song itself is in the built-in list, so the name is as good as it gets. */
+function autoName(text){
+  var cat = catalog(), toks = nameToks(text), base = smartName(text);
+  var song = nameFind(toks, cat.songs), art = nameFind(toks, cat.artists);
+  if (!song) song = nameFind(toks, cat.songs, art ? function(it){ return it.artist === art.name; } : null);
+  if (song) return { title:song.title, artist:art ? art.name : song.artist, known:true };
+  base.title = base.title.replace(/^[أا]غني[ةه]\s+(?=\S)/, '');
+  if (!art) return { title:base.title, artist:base.artist, known:false };
+  var seg = null, rest = [];
+  toks.forEach(function(t, n){
+    if (t.used || (seg !== null && t.seg !== seg)) return;
+    if (/^\d+$/.test(t.x) && rest.length) return;
+    seg = t.seg; rest.push(t.x);
+  });
+  return { title:rest.join(' ') || base.title, artist:art.name, known:false };
+}
+
+/* Not in the built-in list: ask a public music catalogue (Apple's). An answer only counts when its title is the same
+   words as ours; a singer is taken only when a well-known one sings it in several of the answers, and still gets a ؟
+   because it may be a cover. */
+function netName(title, artist){
+  function skel(x){ return phSquash(String(x || '').split(/[^\p{L}\p{N}'’]+/u).map(function(w){ return phonWord(w); }).join('')); }
+  function plain(x){ return norm(x).replace(/ /g, ''); }
+  var want = skel(title), wantP = plain(title);
+  if ((want.length < 3 && wantP.length < 4) || typeof fetch !== 'function' || navigator.onLine === false) return Promise.resolve(null);
+  function same(x){
+    var p = plain(x);
+    if (!p) return false;
+    if (p === wantP || (wantP.length >= 6 && phDist(p, wantP, 1) <= 1)) return true;
+    var max = want.length >= 12 ? 2 : want.length >= 7 ? 1 : 0;
+    return want.length >= 3 && phDist(skel(x), want, max) <= max;
+  }
+  var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  var timer = setTimeout(function(){ if (ctl) ctl.abort(); }, 6000);
+  return fetch('https://itunes.apple.com/search?media=music&entity=song&limit=15&country=eg&term=' + encodeURIComponent(title),
+    ctl ? { signal:ctl.signal } : undefined)
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(d){
+      clearTimeout(timer);
+      var cat = catalog(), votes = {}, who = '', arabic = '', latin = '', hits = 0;
+      ((d && d.results) || []).forEach(function(x){
+        var raw = String(x.trackName || '');
+        var ar = (raw.match(/[؀-ۿ][؀-ۿ\s]*/g) || []).map(function(a){ return a.trim(); }).filter(same)[0] || '';
+        var la = raw.replace(/[؀-ۿ]+/g, ' ').replace(/\s*[\(\[\{].*$/, '').replace(/\s+[-–—]\s.*$/, '')
+          .replace(/\s+(?:feat|ft)\.?\s.*$/i, '').replace(/[\s\-–—]+$/, '').trim();
+        if (!ar && !(la && same(la))) return;
+        hits++;
+        if (ar && !arabic) arabic = ar;
+        if (!ar && !latin) latin = la;
+        var known = nameFind(nameToks(String(x.artistName || '')), cat.artists);
+        if (known) votes[known.name] = (votes[known.name] || 0) + 1;
+      });
+      if (!hits) return null;
+      Object.keys(votes).forEach(function(n){ if (votes[n] >= 2 && (!who || votes[n] > votes[who])) who = n; });
+      var out = { title:/[؀-ۿ]/.test(title) ? title : (arabic || latin || title), artist:artist || (who ? who + ' ؟' : '') };
+      var canon = who, mine = artist ? nameFind(nameToks(artist), cat.artists) : null;
+      if (artist) canon = mine ? mine.name : '';
+      /* knowing the singer can be what the built-in list needed to be sure of a short title */
+      var song = nameFind(nameToks(out.title), cat.songs, canon ? function(it){ return it.artist === canon; } : null);
+      return song ? { title:song.title, artist:artist || song.artist } : out;
+    })
+    .catch(function(){ clearTimeout(timer); return null; });
+}
+/* Names the built-in list didn't know get a second try online, quietly, after the files are already in. */
+function netNames(list){
+  var fixed = 0, guess = 0, p = Promise.resolve();
+  list.forEach(function(x){
+    p = p.then(function(){ return netName(x.title, x.artist); }).then(function(n){
+      var cur = byId(x.id);
+      if (!n || !cur || cur.title !== x.title || (cur.artist || '') !== x.artist) return;      /* edited meanwhile: hands off */
+      if (n.title === cur.title && n.artist === (cur.artist || '')) return;
+      var c = JSON.parse(JSON.stringify(cur)); c.title = n.title; c.artist = n.artist;
+      fixed++; if (/؟$/.test(n.artist)) guess++;
+      return saveSong(c, true);
+    });
+  });
+  return p.then(function(){
+    if (!fixed) return;
+    renderLib(); if (S.drive) driveKick(1500);
+    toast(countLabel(fixed) + ' اتظبط اسمها من الإنترنت' + (guess ? ' — راجع المطرب اللي جنبه علامة ؟' : ''), 5000);
+  });
+}
 function isAudio(f){
   return /^audio\//.test(f.type || '') || /\.(mp3|m4a|wav|ogg|oga|aac|flac|opus|wma)$/i.test(f.name || '');
 }
@@ -2042,7 +2272,7 @@ function importFiles(files){
   var list = Array.prototype.slice.call(files || []).filter(isAudio), made = 0, linked = 0, same = 0, fresh = 0;
   if (!list.length) { toast('مفيش ملفات موسيقى في اللي اخترته'); return; }
   var order = S.songs.reduce(function(m, x){ return Math.max(m, x.order || 0); }, 0);
-  var p = Promise.resolve(), used = {};
+  var p = Promise.resolve(), used = {}, named = 0, unsure = [];
   list.forEach(function(f){
     p = p.then(function(){
       var name = cleanName(f) || 'أغنية بدون اسم', key = norm(name), hit = null;
@@ -2061,9 +2291,10 @@ function importFiles(files){
           return audioPut(hit.id, f).then(function(){ localReplaced(hit.id); });
         });
       }
-      var sn = smartName(f.name);
+      var sn = autoName(f.name);
       var song = { id:newId(), title:sn.title || name, file:f.name, artist:sn.artist, lines:[], offset:0, order:++order };
       used[song.id] = true; made++;
+      if (sn.known) named++; else unsure.push({ id:song.id, title:song.title, artist:song.artist });
       return audioPut(song.id, f).then(function(){ return saveSong(song, true); });
     });
   });
@@ -2071,10 +2302,11 @@ function importFiles(files){
     renderLib(); kick(); if (S.drive) driveKick(1500); fillDurs();
     var parts = [];
     if (linked) parts.push(linked + ' ملف راح لأغنيته');
-    if (made) parts.push(countLabel(made) + ' جديدة');
+    if (made) parts.push(countLabel(made) + ' جديدة' + (named ? ' (' + (named === made ? 'الأسماء اتظبطت لوحدها' : named + ' اتظبط اسمها لوحده') + ')' : ''));
     if (fresh) parts.push(fresh + ' اتحدّث');
     if (same) parts.push(same + ' موجود قبل كده');
     toast(parts.join(' · '));
+    if (unsure.length) setTimeout(function(){ netNames(unsure); }, 2500);
   });
 }
 $('lib-files').addEventListener('change', function(){ var fs = this.files; importFiles(fs); this.value = ''; });
@@ -2127,7 +2359,29 @@ $('f-audio').addEventListener('change', function(){
   var f = this.files && this.files[0]; if (!f) return;
   ED.file = f;
   $('f-audio-name').textContent = f.name;
-  if (!$('f-title').value.trim()) { $('f-title').value = cleanName(f); updateSearch(); }
+  if (!$('f-title').value.trim()) {
+    var sn = autoName(f.name);
+    $('f-title').value = sn.title || cleanName(f);
+    if (sn.artist && !$('f-artist').value.trim()) $('f-artist').value = sn.artist;
+    updateSearch();
+  }
+});
+/* «صحّح الاسم»: the same automatic naming, on demand, for a song that's already here or a name typed by hand */
+$('f-fix').addEventListener('click', function(){
+  var b = this, t = $('f-title').value.trim(), old = $('f-artist').value, cut = old.indexOf('·');
+  var a = (cut < 0 ? old : old.slice(0, cut)).replace(/[؟?]/g, '').trim(), note = cut < 0 ? '' : ' ' + old.slice(cut).trim();
+  var s = ED.id ? byId(ED.id) : null, fileName = ED.file ? ED.file.name : ((s && s.file) || '');
+  var r = t ? autoName(t + (a ? ' - ' + a : '')) : null;
+  if ((!r || !r.known) && fileName) { var r2 = autoName(fileName); if (r2.known || !r) r = r2; }
+  if (!r) { toast('اكتب اسم الأغنية أو اختار الملف الأول'); return; }
+  function put(x){ $('f-title').value = x.title; if (x.artist) $('f-artist').value = x.artist + note; updateSearch(); }
+  if (r.known) { put(r); toast('الاسم اتظبط'); return; }
+  b.disabled = true;
+  netName(r.title, r.artist || a).then(function(n){
+    b.disabled = false;
+    if (n) { put(n); toast(/؟$/.test(n.artist) && !a ? 'لقيتها على الإنترنت — راجع اسم المطرب' : 'الاسم اتظبط من الإنترنت'); }
+    else toast('مش لاقي الأغنية دي في القوايم — سيبت الاسم زي ما هو');
+  });
 });
 $('ed-del').addEventListener('click', function(){
   var b = this;
