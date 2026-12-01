@@ -16,7 +16,7 @@
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-<!-- build 20261130-144822 -->
+<!-- build 20261201-145320 -->
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap">
 <style>
@@ -2024,6 +2024,16 @@ function cleanStr(n){
     .replace(/[_]+/g, ' ').replace(/^\s*\d{1,3}\s*[-.)]\s*/, '').replace(/\s+/g, ' ').trim();
 }
 function cleanName(file){ return cleanStr(file.name); }
+/* A tidy title and artist from a downloaded file's name: drops karaoke/channel tags, then reads "title - artist". */
+function smartName(fileName){
+  var base = cleanStr(fileName), t = base;
+  t = t.replace(/كاريوك[يى]\s+عربي|كاريوك[يى]|كاراوك[يى]|موسيق[ىي]\s+فقط|موسيق[ىي]\s+بدون\s+(?:غناء|صوت)|بدون\s+(?:غناء|صوت)|مع\s+الكلمات|بالكلمات/g, ' ');
+  t = t.replace(/\b(?:karaok[yei]|karaoké|with\s+lyrics|lyrics|music\s+only|instrumental|accompaniment|minus\s+one|official|audio|video|hd|hq)\b/gi, ' ');
+  if (/[؀-ۿ]/.test(t)) t = t.replace(/[A-Za-z][A-Za-z'’.]*/g, ' ');          /* an Arabic name: Latin leftovers are channel names */
+  var parts = t.split(/\s[-–—|]\s|[|#]|\s[-–—]$|^[-–—]\s/).map(function(x){ return x.replace(/^[\s\-–—_.،,]+|[\s\-–—_.،,]+$/g, '').replace(/\s+/g, ' '); })
+    .filter(function(x){ return /[\p{L}\p{N}]/u.test(x); });
+  return { title:parts[0] || base, artist:parts[1] || '' };
+}
 function isAudio(f){
   return /^audio\//.test(f.type || '') || /\.(mp3|m4a|wav|ogg|oga|aac|flac|opus|wma)$/i.test(f.name || '');
 }
@@ -2051,7 +2061,8 @@ function importFiles(files){
           return audioPut(hit.id, f).then(function(){ localReplaced(hit.id); });
         });
       }
-      var song = { id:newId(), title:name, file:f.name, artist:'', lines:[], offset:0, order:++order };
+      var sn = smartName(f.name);
+      var song = { id:newId(), title:sn.title || name, file:f.name, artist:sn.artist, lines:[], offset:0, order:++order };
       used[song.id] = true; made++;
       return audioPut(song.id, f).then(function(){ return saveSong(song, true); });
     });
